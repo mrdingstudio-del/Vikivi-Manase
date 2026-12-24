@@ -101,13 +101,15 @@
         <span>真太阳时四柱</span>
         <span>·</span>
         <span>综合节律与起居参考</span>
+        <span>·</span>
+        <span>v2.0 动态引擎</span>
       </div>
 
       <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-wider text-stone-900 dark:text-stone-50">
         Vikivi Manase 四柱排盘与综合节律分析
       </h1>
       <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1.5 tracking-wide">
-        四柱十神神煞 · 六十甲子画像 · 多维平衡与大运 · 近三年精力节律曲线
+        真太阳时四柱/三柱 · 分运动态喜用重算 · 节气四季与交运切分 · 近三年精力节律曲线
       </p>
     </header>
 
@@ -148,16 +150,25 @@
           <select id="inputDay" onchange="onDateInputChange()"
             class="w-full px-3 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35"></select>
         </div>
-        <div>
+        <div id="hourFieldWrap">
           <label for="inputHour" class="block text-xs text-stone-500 dark:text-stone-400 mb-1">小时 (00–23) <span class="text-rose-500">*</span></label>
           <select id="inputHour" onchange="onDateInputChange()"
             class="w-full px-3 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35"></select>
         </div>
-        <div class="col-span-2 sm:col-span-1">
+        <div id="minuteFieldWrap" class="col-span-2 sm:col-span-1">
           <label for="inputMinute" class="block text-xs text-stone-500 dark:text-stone-400 mb-1">分钟 (00–59) <span class="text-rose-500">*</span></label>
           <select id="inputMinute" onchange="onDateInputChange()"
             class="w-full px-3 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35"></select>
         </div>
+      </div>
+
+      <!-- 记不清具体出生时辰（基础三柱降级开关） -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-ivory/65 dark:bg-stone-800/50 border border-warmborder/80 dark:border-warmborder-dark text-xs text-stone-600 dark:text-stone-300">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" id="inputUnknownTime" onchange="onUnknownTimeToggle()" class="w-4 h-4 accent-plum-600 rounded" />
+          <span>记不清具体的出生时辰（启用基础三柱模式推演）</span>
+        </label>
+        <span id="unknownTimeHint" class="text-[11px] text-stone-400 dark:text-stone-500">尽量填写具体时分，命身宫与细节节律会更完整</span>
       </div>
 
       <!-- 农历闰月勾选 -->
@@ -186,7 +197,7 @@
         <div class="sm:col-span-7 relative" id="cityPickerWrap">
           <div class="flex items-center justify-between mb-1">
             <label for="inputCitySearch" class="block text-xs text-stone-500 dark:text-stone-400">出生城市（支持全国省/市/县搜索，含疆藏蒙青）<span class="text-rose-500">*</span></label>
-            <button type="button" onclick="selectCustomLng()" class="text-[11px] text-plum-600 dark:text-plum-300 hover:underline">手动输经度</button>
+            <button type="button" onclick="selectCustomLng()" class="text-[11px] text-plum-600 dark:text-plum-300 hover:underline font-medium">海外 / 手动输经度</button>
           </div>
           <div class="relative">
             <input type="text" id="inputCitySearch" autocomplete="off"
@@ -199,10 +210,17 @@
           <input type="hidden" id="inputCity" value="" />
           <div id="cityDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 max-h-64 overflow-y-auto rounded-2xl bg-card dark:bg-card-dark border border-warmborder dark:border-warmborder-dark shadow-xl divide-y divide-warmborder/60 dark:divide-warmborder-dark/70"></div>
         </div>
-        <div id="customLngWrap" class="hidden sm:col-span-5">
-          <label for="inputLongitude" class="block text-xs text-stone-500 dark:text-stone-400 mb-1">自定义东经度 (73°E – 135°E) <span class="text-rose-500">*</span></label>
-          <input type="number" id="inputLongitude" step="0.01" min="73" max="135" placeholder="例如：113.26"
-            class="w-full px-3 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35" />
+        <div id="customLngWrap" class="hidden sm:col-span-5 grid grid-cols-2 gap-2">
+          <div>
+            <label for="inputLongitude" class="block text-xs text-stone-500 dark:text-stone-400 mb-1">经度 (东正西负) <span class="text-rose-500">*</span></label>
+            <input type="number" id="inputLongitude" step="0.01" min="-180" max="180" placeholder="如 113.26 或 -118.24"
+              class="w-full px-2.5 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35" />
+          </div>
+          <div>
+            <label for="inputTimezone" class="block text-xs text-stone-500 dark:text-stone-400 mb-1">出生地时区</label>
+            <select id="inputTimezone"
+              class="w-full px-2 py-2.5 rounded-xl bg-ivory/75 dark:bg-stone-800/70 border border-warmborder dark:border-warmborder-dark text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-plum-600/35"></select>
+          </div>
         </div>
         <div id="selectedLngInfoWrap" class="sm:col-span-5 flex items-end">
           <div id="selectedLngInfo" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory/50 dark:bg-stone-800/50 border border-warmborder/80 dark:border-warmborder-dark text-xs sm:text-sm text-stone-500 dark:text-stone-400 truncate">
@@ -222,7 +240,7 @@
               class="py-2.5 rounded-xl text-sm font-medium transition-all border">女（坤造）</button>
           </div>
         </div>
-        <div>
+        <div id="ziRuleWrap">
           <label class="block text-xs text-stone-500 dark:text-stone-400 mb-1">晚子时规则（23:00–23:59）</label>
           <div class="grid grid-cols-2 gap-2">
             <label class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border border-warmborder dark:border-warmborder-dark bg-ivory/75 dark:bg-stone-800/70 text-xs sm:text-sm cursor-pointer select-none">
@@ -279,13 +297,20 @@
     <!-- ==================== 结果总容器（初始严格隐藏） ==================== -->
     <div id="exportContainer" class="space-y-6 hidden">
 
+      <!-- 导出长图专用品牌铭牌（网页内隐藏，导出长图与打印时自动展示） -->
+      <div id="exportHeaderBanner" class="hidden print:block rounded-3xl bg-gradient-to-br from-plum-800 via-plum-700 to-plum-900 text-white p-6 text-center shadow-sm">
+        <div class="text-xs tracking-[0.22em] text-gold-400 uppercase font-semibold mb-1.5">VIKIVI MANASE · 真太阳时四柱 · 综合节律分析</div>
+        <div class="font-serif text-2xl font-bold tracking-wider">Vikivi Manase 四柱排盘与综合节律报告</div>
+        <div id="exportHeaderMeta" class="text-xs text-plum-100/90 mt-1.5"></div>
+      </div>
+
       <!-- ==================== 模块一：四柱命盘与综合解读 ==================== -->
       <section class="soft-card bg-card dark:bg-card-dark rounded-3xl border border-warmborder dark:border-warmborder-dark p-4 sm:p-6">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
           <h2 class="font-serif text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-50 flex items-center gap-2">
             <span class="text-plum-600 dark:text-plum-400">◆</span> 四柱命盘与综合解读
           </h2>
-          <span id="baziMetaBadge" class="text-xs px-3 py-1 rounded-full bg-plum-50 dark:bg-plum-900/45 text-plum-700 dark:text-plum-200 border border-plum-200/70 dark:border-plum-800 font-medium"></span>
+          <span id="baziMetaBadge" class="inline-block text-xs px-3 py-1.5 rounded-full leading-none bg-plum-50 dark:bg-plum-900/45 text-plum-700 dark:text-plum-200 border border-plum-200/70 dark:border-plum-800 font-medium"></span>
         </div>
 
         <!-- 1. 时间校准摘要栏 -->
@@ -314,7 +339,7 @@
         <div class="mb-6">
           <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
             <h3 class="text-sm font-semibold text-plum-700 dark:text-plum-300">五行能量分布</h3>
-            <span id="strengthTierBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-plum-100 dark:bg-plum-900/60 text-plum-800 dark:text-plum-200"></span>
+            <span id="strengthTierBadge" class="inline-block text-xs font-semibold px-3 py-1 rounded-full leading-none bg-plum-100 dark:bg-plum-900/60 text-plum-800 dark:text-plum-200"></span>
           </div>
           <div id="wuxingBars" class="space-y-2.5 mb-3"></div>
           <div id="balanceDirectionBar" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-ivory/75 dark:bg-stone-800/50 px-3.5 py-2.5 rounded-xl border border-warmborder/80 dark:border-warmborder-dark"></div>
@@ -367,7 +392,7 @@
           </div>
         </div>
         <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-4 leading-relaxed">
-          结合原局五行底色、当下所处大运及近三年岁运季度节律综合演算。点击或轻触任意季度节点，查看当季波动成因、重点留意方向与日常起居建议。
+          结合原局五行底色、分运动态重算大运及近三年传统四季节气（春·立春起 / 夏·立夏起 / 秋·立秋起 / 冬·立冬起）综合演算。点击或轻触任意节点，查看当季波动成因、重点留意方向与日常起居建议。
         </p>
 
         <!-- 响应式交互 SVG 折线面积图 -->
@@ -429,8 +454,37 @@
     </div>
 
     <footer class="no-print text-center text-xs text-stone-400 dark:text-stone-500 py-5">
-      Vikivi Manase 四柱排盘与综合节律分析 · 纯前端本地演算
+      Vikivi Manase 四柱排盘与综合节律分析 v2.0 · 纯前端本地演算
     </footer>
+  </div>
+
+
+  <!-- ==================== 长图预览与移动端保存弹窗（兼容 iPadOS / iOS / Android / 微信） ==================== -->
+  <div id="imagePreviewModal" class="no-print hidden fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-sm flex flex-col">
+    <div class="shrink-0 bg-card dark:bg-card-dark border-b border-warmborder dark:border-warmborder-dark px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-stone-900 dark:text-stone-100">综合节律分析长图已生成</div>
+        <div id="previewHintText" class="text-xs text-plum-700 dark:text-gold-400 mt-0.5">长按下方图片即可选择「存储到照片」，或点击右侧按钮保存</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="modalShareBtn" onclick="shareGeneratedImage()"
+          class="hidden px-3.5 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          存相册 / 分享
+        </button>
+        <a id="modalDownloadLink" href="#" download="Vikivi_Manase_四柱综合分析.png"
+          class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center">
+          下载图片
+        </a>
+        <button type="button" onclick="closeImagePreviewModal()"
+          class="px-3 py-2 rounded-xl bg-ivory dark:bg-stone-800 border border-warmborder dark:border-warmborder-dark text-stone-700 dark:text-stone-200 text-xs sm:text-sm font-medium transition">
+          关闭
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3 sm:p-6 flex justify-center items-start" onclick="if(event.target===this) closeImagePreviewModal()">
+      <img id="previewLongImg" alt="Vikivi Manase 四柱排盘与综合节律长图"
+        class="max-w-full sm:max-w-3xl w-auto h-auto rounded-2xl shadow-2xl border border-white/20 select-auto" />
+    </div>
   </div>
 
 <script>
@@ -540,7 +594,7 @@ CHINA_CITY_RAW.forEach((row, pIdx) => {
     const lng = parseFloat(lngStr);
     const id = `c_${pIdx}_${cIdx}`;
     const display = (prov === '直辖市' || prov === '港澳台') ? cityName : `${prov} · ${cityName}`;
-    const obj = { id, prov, name: cityName, display, lng, searchKey: `${prov}${cityName}`.toLowerCase() };
+    const obj = { id, prov, name: cityName, display, lng, tz: 8, searchKey: `${prov}${cityName}`.toLowerCase() };
     ALL_CITIES.push(obj);
     CITY_MAP[id] = obj;
   });
@@ -1039,6 +1093,7 @@ const CLASH_RHYTHM_DB = {
 const APP_STATE = {
   calendarType: 'solar',
   gender: null,
+  unknownTime: false,
   lastResult: null,
   selectedRhythmIdx: 0
 };
@@ -1132,6 +1187,18 @@ function initUI() {
     minSel.appendChild(opt);
   }
 
+  const tzSel = document.getElementById('inputTimezone');
+  tzSel.innerHTML = '';
+  for (let tz = -12; tz <= 14; tz++) {
+    const opt = document.createElement('option');
+    opt.value = String(tz);
+    const sign = tz >= 0 ? '+' : '';
+    const extra = tz === 8 ? ' (北京/新加坡)' : (tz === 0 ? ' (伦敦)' : (tz === -8 ? ' (美西)' : (tz === -5 ? ' (美东)' : (tz === 9 ? ' (东京)' : ''))));
+    opt.textContent = `UTC${sign}${tz}${extra}`;
+    if (tz === 8) opt.selected = true;
+    tzSel.appendChild(opt);
+  }
+
   document.addEventListener('click', (e) => {
     const wrap = document.getElementById('cityPickerWrap');
     const dd = document.getElementById('cityDropdown');
@@ -1142,6 +1209,25 @@ function initUI() {
   setGender(null);
   document.getElementById('exportContainer').classList.add('hidden');
   document.getElementById('topActionBar').classList.add('hidden');
+}
+
+function onUnknownTimeToggle() {
+  const checked = document.getElementById('inputUnknownTime').checked;
+  APP_STATE.unknownTime = checked;
+  document.getElementById('hourFieldWrap').classList.toggle('opacity-40', checked);
+  document.getElementById('minuteFieldWrap').classList.toggle('opacity-40', checked);
+  document.getElementById('inputHour').disabled = checked;
+  document.getElementById('inputMinute').disabled = checked;
+  document.getElementById('ziRuleWrap').classList.toggle('opacity-40', checked);
+  document.querySelectorAll('input[name="ziRule"]').forEach(r => r.disabled = checked);
+  document.getElementById('unknownTimeHint').textContent = checked
+    ? '已切换三柱模式：将侧重先天底色、大运走向与近三年宏观节律'
+    : '尽量填写具体时分，命身宫与细节节律会更完整';
+  if (checked) {
+    document.getElementById('inputHour').value = '';
+    document.getElementById('inputMinute').value = '';
+  }
+  onDateInputChange();
 }
 
 function populateDayOptions(preserveVal) {
@@ -1228,7 +1314,7 @@ function renderCityDropdown(queryStr) {
     ${itemsHtml}
     <button type="button" onmousedown="event.preventDefault(); selectCustomLng()"
       class="w-full px-3.5 py-2.5 text-left bg-gold-50/75 dark:bg-plum-950/50 hover:bg-gold-100/80 dark:hover:bg-plum-900/60 text-xs font-medium text-plum-700 dark:text-plum-300 flex items-center justify-between">
-      <span>自定义经度（手动输入东经 73°E – 135°E）</span>
+      <span>海外出生或手动输入经度与时区（-180° 至 180°）</span>
       <span>→</span>
     </button>
   `;
@@ -1268,7 +1354,7 @@ function selectCity(cityId) {
 
 function selectCustomLng() {
   document.getElementById('inputCity').value = '__custom__';
-  document.getElementById('inputCitySearch').value = '自定义东经度（手动输入）';
+  document.getElementById('inputCitySearch').value = '海外 / 自定义经度';
   document.getElementById('clearCityBtn').classList.remove('hidden');
   document.getElementById('cityDropdown').classList.add('hidden');
   document.getElementById('customLngWrap').classList.remove('hidden');
@@ -1329,7 +1415,7 @@ function onDateInputChange() {
   }
 
   const dstBox = document.getElementById('dstNoticeBox');
-  if (!yVal || !mVal || !dVal) {
+  if (!yVal || !mVal || !dVal || APP_STATE.unknownTime) {
     dstBox.classList.add('hidden');
     return;
   }
@@ -1390,20 +1476,22 @@ function getDayOfYear(y, m, d) {
   return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
 }
 
-function calcTrueSolarTime(stdParts, longitude) {
-  const N = getDayOfYear(stdParts.y, stdParts.m, stdParts.d);
+function calcTrueSolarTime(localStdParts, longitude, tzOffsetHours = 8) {
+  const N = getDayOfYear(localStdParts.y, localStdParts.m, localStdParts.d);
   const B = (2 * Math.PI * (N - 81)) / 365;
   const eotMin = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const lngOffsetMin = (longitude - 120) * 4;
+  const stdMeridian = tzOffsetHours * 15;
+  const lngOffsetMin = (longitude - stdMeridian) * 4;
   const totalOffsetMin = lngOffsetMin + eotMin;
-  const stdMs = makeBjtUtcMs(stdParts.y, stdParts.m, stdParts.d, stdParts.h, stdParts.mi, stdParts.s);
+  const stdMs = makeBjtUtcMs(localStdParts.y, localStdParts.m, localStdParts.d, localStdParts.h, localStdParts.mi, localStdParts.s);
   const tstMs = stdMs + Math.round(totalOffsetMin * 60000);
-  return { tstParts: msToParts(tstMs), tstMs, lngOffsetMin, eotMin, totalOffsetMin };
+  const bjtMs = stdMs + Math.round((8 - tzOffsetHours) * 3600000);
+  return { tstParts: msToParts(tstMs), tstMs, bjtMs, bjtParts: msToParts(bjtMs), lngOffsetMin, eotMin, totalOffsetMin };
 }
 
-function getExactJieListAround(year) {
+function getExactJieListRange(startYear, endYear) {
   const map = new Map();
-  for (let yy = year - 1; yy <= year + 1; yy++) {
+  for (let yy = startYear; yy <= endYear; yy++) {
     const sampleLunar = Solar.fromYmd(yy, 6, 15).getLunar();
     const table = sampleLunar.getJieQiTable();
     for (const key in table) {
@@ -1424,6 +1512,10 @@ function getExactJieListAround(year) {
     }
   }
   return Array.from(map.values()).sort((a, b) => a.ms - b.ms);
+}
+
+function getExactJieListAround(year) {
+  return getExactJieListRange(year - 1, year + 1);
 }
 
 function getDayGanZhiIndex(y, m, d) {
@@ -1498,6 +1590,32 @@ function getXingKey(a, b) {
   return null;
 }
 
+function getLiuHeDetail(a, b) {
+  const key = [Math.min(a, b), Math.max(a, b)].join(',');
+  const map = {
+    '0,1': { name: '子丑合湿土', wx: '土', climate: 'wet' },
+    '2,11': { name: '寅亥合木', wx: '木', climate: 'mild' },
+    '3,10': { name: '卯戌合火', wx: '火', climate: 'dry' },
+    '4,9': { name: '辰酉合金', wx: '金', climate: 'cool' },
+    '5,8': { name: '巳申合水(兼刑)', wx: '水', climate: 'tense' },
+    '6,7': { name: '午未合火土', wx: '火', climate: 'dry' }
+  };
+  return map[key] || null;
+}
+
+function getStemHeDetail(a, b) {
+  if (Math.abs(a - b) !== 5) return null;
+  const pair = [Math.min(a, b), Math.max(a, b)].join(',');
+  const map = {
+    '0,5': { name: '甲己合土', wx: '土' },
+    '1,6': { name: '乙庚合金', wx: '金' },
+    '2,7': { name: '丙辛合水', wx: '水' },
+    '3,8': { name: '丁壬合木', wx: '木' },
+    '4,9': { name: '戊癸合火', wx: '火' }
+  };
+  return map[pair] || null;
+}
+
 function detectTriads(zhiArr) {
   const set = new Set(zhiArr);
   const res = [];
@@ -1508,11 +1626,220 @@ function detectTriads(zhiArr) {
   return res;
 }
 
+function detectSanHui(zhiArr) {
+  const set = new Set(zhiArr);
+  const res = [];
+  if (set.has(2) && set.has(3) && set.has(4)) res.push({ name: '寅卯辰三会木局', wx: '木' });
+  if (set.has(5) && set.has(6) && set.has(7)) res.push({ name: '巳午未三会火局', wx: '火' });
+  if (set.has(8) && set.has(9) && set.has(10)) res.push({ name: '申酉戌三会金局', wx: '金' });
+  if (set.has(11) && set.has(0) && set.has(1)) res.push({ name: '亥子丑三会水局', wx: '水' });
+  return res;
+}
+
+function detectHalfTriads(pillars, existingComboWxSet) {
+  const rules = [
+    { pair: [2, 6], name: '寅午半合火局', wx: '火', leadWx: ['火', '木'] },
+    { pair: [6, 10], name: '午戌半合火局', wx: '火', leadWx: ['火', '土'] },
+    { pair: [8, 0], name: '申子半合水局', wx: '水', leadWx: ['水', '金'] },
+    { pair: [0, 4], name: '子辰半合水局', wx: '水', leadWx: ['水', '土'] },
+    { pair: [5, 9], name: '巳酉半合金局', wx: '金', leadWx: ['金', '土'] },
+    { pair: [9, 1], name: '酉丑半合金局', wx: '金', leadWx: ['金', '土'] },
+    { pair: [11, 3], name: '亥卯半合木局', wx: '木', leadWx: ['木', '水'] },
+    { pair: [3, 7], name: '卯未半合木局', wx: '木', leadWx: ['木', '水'] }
+  ];
+  const stemWxList = pillars.map(p => p.ganWx);
+  const found = [];
+  const usedWx = new Set(existingComboWxSet || []);
+  for (let i = 0; i < pillars.length - 1; i++) {
+    const a = pillars[i].zhiIdx, b = pillars[i + 1].zhiIdx;
+    for (const r of rules) {
+      if (usedWx.has(r.wx)) continue;
+      if ((a === r.pair[0] && b === r.pair[1]) || (a === r.pair[1] && b === r.pair[0])) {
+        const hasLead = stemWxList.some(w => r.leadWx.includes(w));
+        found.push({ name: r.name, wx: r.wx, bonus: hasLead ? 8 : 6 });
+        usedWx.add(r.wx);
+      }
+    }
+  }
+  return found;
+}
+
 /* ============================================================================
  * 五、模块一核心引擎：四柱、神煞、高阶五行平衡、60甲子交叉画像与分领域解耦
  * ============================================================================ */
 
-function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
+function recalcDecadeBalance(bazi, dy) {
+  const dyW = { ...bazi.wxWeight };
+  const dyHidden = HIDDEN_STEMS[dy.zhi];
+  const ratios = dyHidden.length === 1 ? [1.0] : (dyHidden.length === 2 ? [0.72, 0.28] : [0.62, 0.24, 0.14]);
+
+  dyW[dy.ganWx] += 9;
+  let dyDryEarth = bazi.dryEarthPts;
+  let dyWetEarth = bazi.wetEarthPts;
+
+  dyHidden.forEach((st, hi) => {
+    const w = STEM_WX[STEMS.indexOf(st)];
+    const addPts = 26 * ratios[hi];
+    dyW[w] += addPts;
+    if (w === '土') {
+      if (dy.zhi === '未' || dy.zhi === '戌') dyDryEarth += addPts;
+      if (dy.zhi === '辰' || dy.zhi === '丑') dyWetEarth += addPts;
+    }
+  });
+
+  const decTotalW = bazi.totalW + 35;
+  const dyPct = {};
+  WX_ORDER.forEach(w => { dyPct[w] = (dyW[w] / decTotalW) * 100; });
+
+  const dmWx = bazi.dmWx;
+  const resWx = WX_ORDER[(WX_IDX[dmWx] + 4) % 5];
+  const outWx = WX_ORDER[(WX_IDX[dmWx] + 1) % 5];
+  const weaWx = WX_ORDER[(WX_IDX[dmWx] + 2) % 5];
+  const offWx = WX_ORDER[(WX_IDX[dmWx] + 3) % 5];
+
+  let score = (dyW[dmWx] + dyW[resWx]) / decTotalW * 100;
+  const monthIsStrongRoot = (bazi.pillars[1].hidden[0].wx === dmWx);
+
+  if (dmWx === '火') {
+    score += (dyDryEarth / decTotalW) * 100 * 0.52 - (dyWetEarth / decTotalW) * 100 * 0.25;
+    if (monthIsStrongRoot) score += 5.0;
+  } else if (dmWx === '水') {
+    score += (dyWetEarth / decTotalW) * 100 * 0.50 - (dyDryEarth / decTotalW) * 100 * 0.28;
+    if (monthIsStrongRoot) score += 4.8;
+  } else if (dmWx === '金') {
+    if (bazi.needsSummerCool || dyPct['火'] >= 24) score -= (dyDryEarth / decTotalW) * 100 * 0.45;
+    if (!bazi.needsWinterWarm && dyWetEarth > 0) score += (dyWetEarth / decTotalW) * 100 * 0.20;
+    if (monthIsStrongRoot) score += 4.5;
+  } else if (dmWx === '木') {
+    if (bazi.pillars.some(p => p.zhi === '辰') || dy.zhi === '辰') score += 3.0;
+    if (monthIsStrongRoot) score += 4.5;
+  } else if (dmWx === '土') {
+    if (bazi.needsSummerCool && dyDryEarth > 0) score += 4.0;
+    if (bazi.needsWinterWarm && dyWetEarth > 0) score -= 2.5;
+  }
+
+  if (bazi.multiRootBonus > 0) {
+    score += bazi.multiRootBonus * (bazi.totalW / decTotalW);
+  }
+
+  let decTier = '中和';
+  if (score < 36) decTier = '偏弱';
+  else if (score < 45) decTier = '中和偏弱';
+  else if (score < 53) decTier = '中和';
+  else if (score < 63) decTier = '中和偏强';
+  else decTier = '偏强';
+
+  const decWinterWarm = bazi.isWinter && (
+    dyPct['火'] >= 28 ||
+    (dyPct['火'] + dyPct['木'] >= 46 && dyPct['火'] >= 20) ||
+    (dmWx === '火' && ['偏强', '中和偏强'].includes(decTier) && dyPct['火'] >= 24)
+  );
+  const decSummerCool = bazi.isSummer && (
+    dyPct['水'] >= 30 ||
+    (dyPct['水'] + dyPct['金'] >= 50 && dyPct['水'] >= 20) ||
+    (dmWx === '水' && ['偏强', '中和偏强'].includes(decTier) && dyPct['水'] >= 24)
+  );
+  const decNeedsSummerCool = bazi.isSummer && !decSummerCool;
+  const decNeedsWinterWarm = bazi.isWinter && !decWinterWarm;
+
+  let decUseful = [...bazi.primaryUseful];
+  let decBuffer = [...bazi.bufferUseful];
+  let decAvoid = [...bazi.avoidElements];
+
+  if (decTier === '偏强' || decTier === '中和偏强') {
+    if (dmWx === '火' && (decNeedsSummerCool || decWinterWarm || dyPct['火'] >= 30)) {
+      decUseful = dyPct['金'] <= 14 ? ['金', '水'] : ['水', '金'];
+      decBuffer = dyPct['土'] <= 24 ? ['土'] : [];
+      decAvoid = ['火', '木'];
+    } else if (dmWx === '水' && (decSummerCool || dyPct['水'] >= 32)) {
+      decUseful = dyPct['木'] <= 14 ? ['木', '火'] : ['火', '木'];
+      decBuffer = dyPct['土'] <= 24 ? ['土'] : [];
+      decAvoid = dyPct['金'] >= 25 ? ['金', '水'] : ['水'];
+    } else if (decNeedsSummerCool) {
+      decUseful = ['水', outWx === '火' ? '金' : outWx];
+      decBuffer = [];
+      decAvoid = ['火', dmWx];
+    } else if (decNeedsWinterWarm) {
+      decUseful = ['火', outWx === '水' ? '木' : outWx];
+      decBuffer = [];
+      decAvoid = ['水', dmWx];
+    } else {
+      decUseful = [outWx, weaWx];
+      decBuffer = [offWx];
+      decAvoid = [dmWx, resWx];
+    }
+  } else if (decTier === '偏弱' || decTier === '中和偏弱') {
+    const isOffHeavy = dyPct[offWx] >= 24;
+    if (decNeedsSummerCool && dmWx === '水') {
+      decUseful = isOffHeavy ? ['金', '水'] : ['水', '金'];
+      decBuffer = [];
+      decAvoid = isOffHeavy ? ['火', '土'] : ['火'];
+    } else if (decNeedsWinterWarm && dmWx === '火') {
+      decUseful = ['木', '火'];
+      decBuffer = [];
+      decAvoid = ['水', '金'];
+    } else {
+      decUseful = isOffHeavy ? [resWx, dmWx] : [dmWx, resWx];
+      decBuffer = (decNeedsSummerCool && !decUseful.includes('水')) ? ['水'] : ((decNeedsWinterWarm && !decUseful.includes('火')) ? ['火'] : []);
+      decAvoid = [...new Set([...bazi.avoidElements, offWx])];
+    }
+  } else {
+    const dyPctEntries = WX_ORDER.map(w => ({ w, pct: dyPct[w] / 100 })).sort((a, b) => b.pct - a.pct);
+    if (dyPctEntries[0].pct >= 0.34 && !decUseful.includes(dyPctEntries[0].w)) {
+      decAvoid = [...new Set([...decAvoid, dyPctEntries[0].w])];
+    }
+  }
+
+  decUseful = [...new Set(decUseful)];
+  decBuffer = [...new Set(decBuffer.filter(x => !decUseful.includes(x)))];
+  decAvoid = [...new Set(decAvoid.filter(x => !decUseful.includes(x)))];
+
+  const shifted = (decUseful.join(',') !== bazi.primaryUseful.join(',')) || (decTier !== bazi.strengthTier);
+
+  return {
+    decSupportScore: Math.round(score * 10) / 10,
+    decTier,
+    decUseful,
+    decBuffer,
+    decAvoid,
+    shifted
+  };
+}
+
+function evaluateHeAndKongWang(bazi, decCtx, dy, yg, yz, pushYearEvent) {
+  let deltaMod = 0;
+
+  const dyYrHe = getLiuHeDetail(yz, dy.zhiIdx);
+  if (dyYrHe) {
+    if (dyYrHe.climate === 'dry' && (bazi.needsSummerCool || bazi.isWinterWarmOrHot || decCtx.decAvoid.includes('火') || bazi.avoidElements.includes('火'))) {
+      deltaMod += 0.38;
+      pushYearEvent(82, 'liuhe_dry', `当年与大运构成「${dyYrHe.name}」，燥热负荷进一步叠加`);
+    } else if (dyYrHe.climate === 'wet' && (bazi.needsWinterWarm || decCtx.decAvoid.includes('水') || bazi.avoidElements.includes('水'))) {
+      deltaMod += 0.30;
+      pushYearEvent(74, 'liuhe_wet', `当年与大运构成「${dyYrHe.name}」，寒湿与运化滞缓感加重`);
+    } else if (dyYrHe.climate === 'tense') {
+      deltaMod += 0.25;
+      pushYearEvent(68, 'liuhe_tense', `当年与大运「${dyYrHe.name}」，易见外顺内紧的拉扯感`);
+    }
+  }
+
+  const stemHeDy = getStemHeDetail(yg, dy.ganIdx);
+  if (stemHeDy && decCtx.decUseful.includes(dy.ganWx) && !decCtx.decUseful.includes(stemHeDy.wx)) {
+    deltaMod += 0.22;
+    pushYearEvent(66, 'stem_he_bind', `当年天干「${stemHeDy.name}」牵制了大运调和力量，节奏易显滞涩`);
+  }
+
+  const filledAux = bazi.auxPalaces.filter(a => a.isKongWang && a.zhiIdx === yz);
+  if (filledAux.length > 0) {
+    const names = filledAux.map(a => `${a.name}${a.gan}${a.zhi}`).join('、');
+    deltaMod += 0.20;
+    pushYearEvent(75, 'kongwang_fill', `当年地支填实先天空亡的「${names}」，潜能释放伴随节奏骤然提速与用脑偏多`);
+  }
+
+  return deltaMod;
+}
+
+function computeBaZiEngine(stdParts, tstParts, ziRule, gender, unknownTime = false) {
   const stdMs = makeBjtUtcMs(stdParts.y, stdParts.m, stdParts.d, stdParts.h, stdParts.mi, stdParts.s);
 
   // 1. 严格以标准北京时间对比定气法十二节
@@ -1524,15 +1851,15 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   }
 
   let jieQiWarning = null;
-  if (prevJie && (stdMs - prevJie.ms) <= 30 * 60 * 1000) {
+  if (!unknownTime && prevJie && (stdMs - prevJie.ms) <= 30 * 60 * 1000) {
     const mins = Math.round((stdMs - prevJie.ms) / 60000);
     jieQiWarning = `出生时刻刚过「${prevJie.name}」交节仅 ${mins} 分钟（精确交节：${fmtParts(prevJie.parts, true)}），正处于换月临界窗，已严格按定气法切入新月柱。`;
-  } else if (nextJie && (nextJie.ms - stdMs) <= 30 * 60 * 1000) {
+  } else if (!unknownTime && nextJie && (nextJie.ms - stdMs) <= 30 * 60 * 1000) {
     const mins = Math.round((nextJie.ms - stdMs) / 60000);
     jieQiWarning = `出生时刻距离「${nextJie.name}」交节仅差 ${mins} 分钟（精确交节：${fmtParts(nextJie.parts, true)}），正处于换月临界窗，已严格按定气法保留在上一月柱。`;
   }
 
-  // 2. 四柱干支
+  // 2. 四柱（或三柱降级）干支
   const liChunThisYear = jieList.find(j => j.name === '立春' && j.year === stdParts.y);
   const baziYear = (liChunThisYear && stdMs < liChunThisYear.ms) ? (stdParts.y - 1) : stdParts.y;
   const yearGanIdx = ((baziYear - 4) % 10 + 10) % 10;
@@ -1543,7 +1870,7 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const monthGanIdx = (yinGanStart + (monthZhiIdx - 2 + 12) % 12) % 10;
 
   let dayBase = { ...tstParts };
-  if (tstParts.h === 23 && ziRule === 'next') {
+  if (!unknownTime && tstParts.h === 23 && ziRule === 'next') {
     const nd = msToParts(makeBjtUtcMs(tstParts.y, tstParts.m, tstParts.d, 12, 0, 0) + 86400000);
     dayBase.y = nd.y; dayBase.m = nd.m; dayBase.d = nd.d;
   }
@@ -1551,46 +1878,64 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const dayGanIdx = dayGZ.ganIdx;
   const dayZhiIdx = dayGZ.zhiIdx;
 
-  const hourZhiIdx = Math.floor((tstParts.h + 1) / 2) % 12;
-  const hourGanIdx = ((dayGanIdx % 5) * 2 + hourZhiIdx) % 10;
-
   const rawPillars = [
     { label: '年柱', ganIdx: yearGanIdx, zhiIdx: yearZhiIdx },
     { label: '月柱', ganIdx: monthGanIdx, zhiIdx: monthZhiIdx },
-    { label: '日柱', ganIdx: dayGanIdx, zhiIdx: dayZhiIdx, isDay: true },
-    { label: '时柱', ganIdx: hourGanIdx, zhiIdx: hourZhiIdx }
+    { label: '日柱', ganIdx: dayGanIdx, zhiIdx: dayZhiIdx, isDay: true }
   ];
+
+  let hourZhiIdx = null, hourGanIdx = null;
+  if (!unknownTime) {
+    hourZhiIdx = Math.floor((tstParts.h + 1) / 2) % 12;
+    hourGanIdx = ((dayGanIdx % 5) * 2 + hourZhiIdx) % 10;
+    rawPillars.push({ label: '时柱', ganIdx: hourGanIdx, zhiIdx: hourZhiIdx });
+  }
   const xunKong = getXunKong(dayGanIdx, dayZhiIdx);
 
-  // 3. 辅助宫位（胎元、命宫、身宫）+ 当年引动状态
-  const curYear = new Date().getFullYear();
-  const curYearZhi = ((curYear - 4) % 12 + 12) % 12;
+  // 3. 辅助宫位（缺时辰仅保留胎元）+ 按天文立春锚定当下流年引动状态
+  const nowDt = new Date();
+  const nowY = nowDt.getFullYear();
+  const nowMs = makeBjtUtcMs(nowY, nowDt.getMonth() + 1, nowDt.getDate(), 12, 0, 0);
+  const nowJieList = getExactJieListRange(nowY - 1, nowY + 1);
+  const lcNow = nowJieList.find(j => j.name === '立春' && j.year === nowY);
+  const curBaziYear = (lcNow && nowMs < lcNow.ms) ? (nowY - 1) : nowY;
+  const curYearZhi = ((curBaziYear - 4) % 12 + 12) % 12;
 
   const taiYuanGan = (monthGanIdx + 1) % 10;
   const taiYuanZhi = (monthZhiIdx + 3) % 12;
-  const mVal = (monthZhiIdx - 2 + 12) % 12 + 1;
-  const hVal = (hourZhiIdx - 2 + 12) % 12 + 1;
-  const mingZhiIdx = ((26 - mVal - hVal) % 12 + 1) % 12;
-  const mingGanIdx = (yinGanStart + (mingZhiIdx - 2 + 12) % 12) % 10;
-  const shenZhiIdx = (2 + (mVal - 1) + hourZhiIdx) % 12;
-  const shenGanIdx = (yinGanStart + (shenZhiIdx - 2 + 12) % 12) % 10;
 
   const checkAuxStatus = (z) => {
-    if (isChong(curYearZhi, z)) return { active: true, label: `${curYear}年相冲引动` };
-    if (isXing(curYearZhi, z)) return { active: true, label: `${curYear}年相刑引动` };
-    if (isChuanHai(curYearZhi, z)) return { active: true, label: `${curYear}年相穿引动` };
-    if (isLiuHe(curYearZhi, z)) return { active: true, label: `${curYear}年相合引动` };
-    if (curYearZhi === z) return { active: true, label: `${curYear}年伏吟引动` };
+    if (isChong(curYearZhi, z)) return { active: true, label: `${curBaziYear}年相冲引动` };
+    if (isXing(curYearZhi, z)) return { active: true, label: `${curBaziYear}年相刑引动` };
+    if (isChuanHai(curYearZhi, z)) return { active: true, label: `${curBaziYear}年相穿引动` };
+    if (isLiuHe(curYearZhi, z)) return { active: true, label: `${curBaziYear}年相合引动` };
+    if (curYearZhi === z) return { active: true, label: `${curBaziYear}年伏吟引动` };
     return { active: false, label: '今年休眠' };
   };
 
-  const auxPalaces = [
-    { name: '胎元', ganIdx: taiYuanGan, zhiIdx: taiYuanZhi, gan: STEMS[taiYuanGan], zhi: BRANCHES[taiYuanZhi], naYin: getNaYin(taiYuanGan, taiYuanZhi), status: checkAuxStatus(taiYuanZhi) },
-    { name: '命宫', ganIdx: mingGanIdx, zhiIdx: mingZhiIdx, gan: STEMS[mingGanIdx], zhi: BRANCHES[mingZhiIdx], naYin: getNaYin(mingGanIdx, mingZhiIdx), status: checkAuxStatus(mingZhiIdx) },
-    { name: '身宫', ganIdx: shenGanIdx, zhiIdx: shenZhiIdx, gan: STEMS[shenGanIdx], zhi: BRANCHES[shenZhiIdx], naYin: getNaYin(shenGanIdx, shenZhiIdx), status: checkAuxStatus(shenZhiIdx) }
+  const auxRaw = [
+    { name: '胎元', ganIdx: taiYuanGan, zhiIdx: taiYuanZhi, gan: STEMS[taiYuanGan], zhi: BRANCHES[taiYuanZhi], naYin: getNaYin(taiYuanGan, taiYuanZhi), status: checkAuxStatus(taiYuanZhi) }
   ];
+  if (!unknownTime) {
+    const mVal = (monthZhiIdx - 2 + 12) % 12 + 1;
+    const hVal = (hourZhiIdx - 2 + 12) % 12 + 1;
+    const mingZhiIdx = ((26 - mVal - hVal) % 12 + 1) % 12;
+    const mingGanIdx = (yinGanStart + (mingZhiIdx - 2 + 12) % 12) % 10;
+    const shenZhiIdx = (2 + (mVal - 1) + hourZhiIdx) % 12;
+    const shenGanIdx = (yinGanStart + (shenZhiIdx - 2 + 12) % 12) % 10;
+    auxRaw.push(
+      { name: '命宫', ganIdx: mingGanIdx, zhiIdx: mingZhiIdx, gan: STEMS[mingGanIdx], zhi: BRANCHES[mingZhiIdx], naYin: getNaYin(mingGanIdx, mingZhiIdx), status: checkAuxStatus(mingZhiIdx) },
+      { name: '身宫', ganIdx: shenGanIdx, zhiIdx: shenZhiIdx, gan: STEMS[shenGanIdx], zhi: BRANCHES[shenZhiIdx], naYin: getNaYin(shenGanIdx, shenZhiIdx), status: checkAuxStatus(shenZhiIdx) }
+    );
+  }
+  const auxPalaces = auxRaw.map(a => ({
+    ...a,
+    ganWx: STEM_WX[a.ganIdx],
+    zhiWx: BRANCH_WX[a.zhiIdx],
+    isKongWang: xunKong.includes(a.zhiIdx)
+  }));
 
-  // 4. 全四柱神煞扫描
+  // 4. 全盘神煞扫描
   const shenshaMap = new Map();
   const addSS = (pObj, name, desc) => {
     if (!pObj.shensha.includes(name)) pObj.shensha.push(name);
@@ -1670,21 +2015,55 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     return obj;
   });
 
-  // 5. 高阶五行能量分布（月令 42% 权重 + 三合局 + 严格归一化 100%）
+  // 5. v2.0 升级五行定量（三合/三会/紧贴半合 + 孤令动态折损 + 非月令多实根加成 + 燥湿土修正 + 夏冬调候反推）
   const wxWeight = { '木': 0, '火': 0, '土': 0, '金': 0, '水': 0 };
-  const branchWeights = [12, 42, 18, 12];
-  const stemWeights = [4, 5, 3, 4];
+  const branchWeights = unknownTime ? [12, 42, 18] : [12, 42, 18, 12];
+  const stemWeights = unknownTime ? [4, 5, 3] : [4, 5, 3, 4];
+
+  const natalBranches = pillars.map(p => p.zhiIdx);
+  const natalTriads = detectTriads(natalBranches);
+  const natalSanHui = detectSanHui(natalBranches);
+  const comboWxSet = new Set([...natalTriads.map(t => t.wx), ...natalSanHui.map(t => t.wx)]);
+  const natalHalfTriads = detectHalfTriads(pillars, comboWxSet);
+
+  // 孤令动态折损
+  const monthP = pillars[1];
+  const mMainWx = monthP.hidden[0].wx;
+  const mResWx = WX_ORDER[(WX_IDX[mMainWx] + 4) % 5];
+  const mHasStemSupport = pillars.some(p => p.ganWx === mMainWx || p.ganWx === mResWx);
+  const mHasOtherBranchSupport = pillars.some((p, idx) => idx !== 1 && (p.hidden[0].wx === mMainWx || p.hidden[0].wx === mResWx))
+    || natalTriads.some(t => t.wx === mMainWx)
+    || natalSanHui.some(t => t.wx === mMainWx)
+    || natalHalfTriads.some(t => t.wx === mMainWx);
+
+  let monthAttenuation = 1.0;
+  if (!mHasStemSupport && !mHasOtherBranchSupport) {
+    let mPressure = 0;
+    if (monthP.ganWx !== mMainWx && monthP.ganWx !== mResWx) mPressure += 1;
+    pillars.forEach((p, idx) => {
+      if (idx === 1) return;
+      const bWx = p.hidden[0].wx;
+      const isAdj = (idx === 0 || idx === 2);
+      if (isChong(p.zhiIdx, monthP.zhiIdx)) mPressure += 1;
+      else if (isAdj && bWx !== mMainWx && bWx !== mResWx) mPressure += 1;
+    });
+    if (mPressure >= 2) {
+      const discount = Math.min(0.32, 0.14 + (mPressure - 1) * 0.09);
+      monthAttenuation = 1.0 - discount;
+    }
+  }
+  const effBranchWeights = branchWeights.map((w, idx) => idx === 1 ? w * monthAttenuation : w);
 
   pillars.forEach((p, idx) => {
     wxWeight[p.ganWx] += stemWeights[idx];
-    const bw = branchWeights[idx];
+    const bw = effBranchWeights[idx];
     const ratios = p.hidden.length === 1 ? [1.0] : (p.hidden.length === 2 ? [0.72, 0.28] : [0.62, 0.24, 0.14]);
     p.hidden.forEach((h, hi) => { wxWeight[h.wx] += bw * ratios[hi]; });
   });
 
-  const natalBranches = pillars.map(p => p.zhiIdx);
-  const natalTriads = detectTriads(natalBranches);
   natalTriads.forEach(t => { wxWeight[t.wx] += 10; });
+  natalSanHui.forEach(t => { wxWeight[t.wx] += 12; });
+  natalHalfTriads.forEach(t => { wxWeight[t.wx] += t.bonus; });
 
   const totalW = Object.values(wxWeight).reduce((a, b) => a + b, 0);
   const wxPct = {};
@@ -1698,7 +2077,7 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     wxPct[topWxForBal] += (100 - wxPctSum);
   }
 
-  // 6. 静默五档旺衰评估 + 四季燥湿土校正
+  // 6. 静默五档旺衰评估 + 四季燥湿土校正 + 非月令多实根党众加成
   const dmWx = STEM_WX[dayGanIdx];
   const resWx = WX_ORDER[(WX_IDX[dmWx] + 4) % 5];
   const outWx = WX_ORDER[(WX_IDX[dmWx] + 1) % 5];
@@ -1710,7 +2089,7 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   pillars.forEach((p, idx) => {
     const earthInP = p.hidden.reduce((acc, h, hi) => {
       const ratios = p.hidden.length === 1 ? [1.0] : (p.hidden.length === 2 ? [0.72, 0.28] : [0.62, 0.24, 0.14]);
-      return h.wx === '土' ? acc + branchWeights[idx] * ratios[hi] : acc;
+      return h.wx === '土' ? acc + effBranchWeights[idx] * ratios[hi] : acc;
     }, 0);
     if (p.zhi === '未' || p.zhi === '戌') dryEarthPts += earthInP;
     if (p.zhi === '辰' || p.zhi === '丑') wetEarthPts += earthInP;
@@ -1721,24 +2100,37 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const isSpring = [2, 3, 4].includes(monthZhiIdx);
   const isAutumn = [8, 9, 10].includes(monthZhiIdx);
 
+  const monthIsStrongRoot = (pillars[1].hidden[0].wx === dmWx);
   if (dmWx === '火') {
     if (dryEarthPts > 0) supportScore += (dryEarthPts / totalW) * 100 * 0.52;
     if (wetEarthPts > 0) supportScore -= (wetEarthPts / totalW) * 100 * 0.25;
-    if (pillars[1].changSheng === '临官' || pillars[1].changSheng === '帝旺') supportScore += 6.5;
+    if (monthIsStrongRoot) supportScore += 6.5;
   } else if (dmWx === '水') {
     if (wetEarthPts > 0) supportScore += (wetEarthPts / totalW) * 100 * 0.50;
     if (dryEarthPts > 0) supportScore -= (dryEarthPts / totalW) * 100 * 0.28;
-    if (pillars[1].changSheng === '临官' || pillars[1].changSheng === '帝旺') supportScore += 6.0;
+    if (monthIsStrongRoot) supportScore += 6.0;
   } else if (dmWx === '金') {
     if (dryEarthPts > 0 && (isSummer || wxPct['火'] >= 24)) supportScore -= (dryEarthPts / totalW) * 100 * 0.45;
     if (wetEarthPts > 0 && !isWinter) supportScore += (wetEarthPts / totalW) * 100 * 0.20;
-    if (pillars[1].changSheng === '临官' || pillars[1].changSheng === '帝旺') supportScore += 5.5;
+    if (monthIsStrongRoot) supportScore += 5.5;
   } else if (dmWx === '木') {
     if (natalBranches.includes(4)) supportScore += 3.5;
-    if (pillars[1].changSheng === '临官' || pillars[1].changSheng === '帝旺') supportScore += 5.5;
+    if (monthIsStrongRoot) supportScore += 5.5;
   } else if (dmWx === '土') {
     if (isSummer && dryEarthPts > 0) supportScore += 4.5;
     if (isWinter && wetEarthPts > 0) supportScore -= 3.0;
+  }
+
+  let nonMonthDmRoots = 0, nonMonthResRoots = 0;
+  pillars.forEach((p, idx) => {
+    if (idx === 1) return;
+    if (p.hidden[0].wx === dmWx) nonMonthDmRoots++;
+    else if (p.hidden[0].wx === resWx) nonMonthResRoots++;
+  });
+  let multiRootBonus = 0;
+  if (!monthIsStrongRoot && (nonMonthDmRoots + nonMonthResRoots >= 2)) {
+    multiRootBonus = Math.min(7.5, nonMonthDmRoots * 2.2 + nonMonthResRoots * 1.5);
+    supportScore += multiRootBonus;
   }
 
   let strengthTier = '中和';
@@ -1748,12 +2140,26 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   else if (supportScore < 62) strengthTier = '中和偏强';
   else strengthTier = '偏强';
 
+  // 夏冬原局自成调候反推检测
+  const isWinterWarmOrHot = isWinter && (
+    wxPct['火'] >= 30 ||
+    (wxPct['火'] + wxPct['木'] >= 48 && wxPct['火'] >= 22) ||
+    (dmWx === '火' && ['中和偏强', '偏强'].includes(strengthTier) && wxPct['火'] >= 25)
+  );
+  const isSummerCoolOrWet = isSummer && (
+    wxPct['水'] >= 32 ||
+    (wxPct['水'] + wxPct['金'] >= 52 && wxPct['水'] >= 22) ||
+    (dmWx === '水' && ['中和偏强', '偏强'].includes(strengthTier) && wxPct['水'] >= 26)
+  );
+  const needsSummerCool = isSummer && !isSummerCoolOrWet;
+  const needsWinterWarm = isWinter && !isWinterWarmOrHot;
+
   // 7. 扫描原局地支冲刑穿 & 原局核心失衡点
   const natalIssues = [];
   const clashPairs = [];
   const natalRhythmKeys = new Set();
-  for (let i = 0; i < 4; i++) {
-    for (let j = i + 1; j < 4; j++) {
+  for (let i = 0; i < pillars.length; i++) {
+    for (let j = i + 1; j < pillars.length; j++) {
       const a = pillars[i].zhiIdx, b = pillars[j].zhiIdx;
       const lbl = `${pillars[i].label.slice(0,1)}${pillars[j].label.slice(0,1)}`;
       const ck = getChongKey(a, b);
@@ -1771,14 +2177,22 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     }
   }
   if (natalTriads.length) natalIssues.push(...natalTriads.map(t => t.name + '（局部能量高度汇聚）'));
+  if (natalSanHui.length) natalIssues.push(...natalSanHui.map(t => t.name + '（同方气势高度凝聚）'));
+  if (natalHalfTriads.length) natalIssues.push(...natalHalfTriads.map(t => t.name + '（紧贴聚势增旺）'));
   if (clashPairs.length) natalIssues.push('原局自带地支动荡：' + clashPairs.join('、'));
-  if ((wxPct['火'] + wxPct['土'] >= 54 || (isSummer && wxPct['火'] >= 28)) && wxPct['水'] <= 22) {
+  if ((wxPct['火'] + wxPct['土'] >= 54 || (needsSummerCool && wxPct['火'] >= 28)) && wxPct['水'] <= 22) {
     natalIssues.push('火土偏燥、水气受烤（重在润泽降温，切忌再叠燥火）');
+  }
+  if (isWinterWarmOrHot && wxPct['火'] >= 30) {
+    natalIssues.push('虽生冬月但木火联手成势、反见内燥烤水（宜取金水湿土通关润局，忌再补火木）');
+  }
+  if (isSummerCoolOrWet && wxPct['水'] >= 32) {
+    natalIssues.push('虽生夏月但金水成片偏寒（宜取木火疏泄暖局，忌再叠寒水）');
   }
   if (wxPct['土'] >= 30 && wxPct['金'] <= 18) {
     natalIssues.push('土厚偏重、金气易被埋压（重在疏土透气、忌盲目再加厚土）');
   }
-  if (wxPct['水'] >= 34 && wxPct['火'] <= 14) {
+  if (needsWinterWarm && wxPct['水'] >= 34 && wxPct['火'] <= 14) {
     natalIssues.push('水势偏寒、阳气偏弱（需暖局与疏通，防湿寒停滞）');
   }
   if (wxPct['金'] >= 26 && wxPct['木'] >= 24 && wxPct['水'] <= 12) {
@@ -1791,8 +2205,8 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     natalIssues.push('四柱五行分布与地支关系相对平和，无极端偏枯，重在顺应大运流年节奏调整发力点');
   }
 
-  // 8. 多维喜用神统合诊断（修复中和档动态忌神 + 金木交战自动水通关）
-  const officialStemsCount = [0, 1, 3].filter(i => STEM_WX[pillars[i].ganIdx] === offWx).length;
+  // 8. 多维喜用神统合诊断（扶抑 + 真实寒暖调候反推 + 病药通关）
+  const officialStemsCount = pillars.filter(p => !p.isDay && STEM_WX[p.ganIdx] === offWx).length;
   let primaryUseful = [], bufferUseful = [], avoidElements = [];
 
   let fuyiText = '';
@@ -1804,10 +2218,10 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     fuyiText = `日主「${STEMS[dayGanIdx]}${dmWx}」属于【${strengthTier}】格局，感受力敏锐但单打独斗易耗神，维持内在精力与安全感需要「${resWx}（蓄能靠山）、${dmWx}（同频伙伴）」兜底。`;
   }
 
-  let tiaohouPriority = (isSummer || isWinter) ? '高优先级' : '常规辅助';
+  let tiaohouPriority = (needsSummerCool || needsWinterWarm) ? '高优先级' : ((isWinterWarmOrHot || isSummerCoolOrWet) ? '原局已调候·转扶抑' : '常规辅助');
   let tiaohouText = '';
 
-  if (isSummer) {
+  if (needsSummerCool) {
     if (dmWx === '火') {
       if (['偏强', '中和偏强', '中和'].includes(strengthTier)) {
         primaryUseful = ['水', '金'];
@@ -1835,7 +2249,7 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
         tiaohouText = `生于炎夏（${BRANCHES[monthZhiIdx]}月）气候燥热，优先以「水」调候润局，辅以「${primaryUseful.slice(1).join('、') || '金'}」疏通能量，避开燥火叠加上火。`;
       }
     }
-  } else if (isWinter) {
+  } else if (needsWinterWarm) {
     primaryUseful = ['火'];
     if (strengthTier === '偏弱' || strengthTier === '中和偏弱') {
       bufferUseful = [resWx, dmWx].filter(x => x !== '水' && x !== '火');
@@ -1848,32 +2262,57 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     }
   } else {
     if (strengthTier === '偏强' || strengthTier === '中和偏强') {
-      primaryUseful = [outWx, weaWx, offWx].slice(0, 2);
-      avoidElements = [dmWx, resWx];
-      tiaohouText = `生于${isSpring ? '春季生发' : '秋季清肃'}之时，气候相对适中。核心方向顺从疏导与变现：优先用「${primaryUseful.join('、')}」把充沛精力转化为实际成果，避免同类过度堆积。`;
+      if (dmWx === '火' && (isWinterWarmOrHot || wxPct['火'] >= 32)) {
+        primaryUseful = wxPct['金'] <= 14 ? ['金', '水'] : ['水', '金'];
+        bufferUseful = wxPct['土'] <= 22 ? ['土'] : [];
+        avoidElements = ['火', '木'];
+        tiaohouText = `虽生于冬月（${BRANCHES[monthZhiIdx]}月），但原局木火联手成势、已自成强暖局，甚至反见木火偏燥。此时不再盲目补火木，而应以「${primaryUseful.join('、')}」发水源兼润燥制亢（辅以湿土泄秀），忌再叠火木。`;
+      } else if (dmWx === '水' && (isSummerCoolOrWet || wxPct['水'] >= 34)) {
+        primaryUseful = wxPct['木'] <= 14 ? ['木', '火'] : ['火', '木'];
+        bufferUseful = wxPct['土'] <= 22 ? ['土'] : [];
+        avoidElements = ['水', '金'];
+        tiaohouText = `虽生于夏月（${BRANCHES[monthZhiIdx]}月），但原局金水成片、已化燥为润甚至偏寒。此时不再盲目补水，而应以「${primaryUseful.join('、')}」疏泄水势兼提振暖意，忌再叠寒水。`;
+      } else {
+        primaryUseful = [outWx, weaWx, offWx].slice(0, 2);
+        avoidElements = [dmWx, resWx];
+        tiaohouText = `生于${isSpring ? '春季生发' : '秋季清肃'}之时，气候相对适中。核心方向顺从疏导与变现：优先用「${primaryUseful.join('、')}」把充沛精力转化为实际成果，避免同类过度堆积。`;
+      }
     } else if (strengthTier === '中和') {
-      primaryUseful = [resWx, outWx];
-      const topWx = WX_ORDER.slice().sort((a, b) => wxPct[b] - wxPct[a])[0];
-      const minWx = WX_ORDER.slice().sort((a, b) => wxPct[a] - wxPct[b])[0];
-      const keMinWx = WX_ORDER[(WX_IDX[minWx] + 3) % 5];
-      const dynAvoid = wxPct[topWx] >= 26 ? topWx : keMinWx;
-      avoidElements = primaryUseful.includes(dynAvoid) ? [offWx] : [dynAvoid];
-      tiaohouText = `生于${isSpring ? '春季' : '秋季'}且原局中和，无极端寒燥偏枯，重在随大运流年灵活补短板，留意过旺方向「${avoidElements.join('、')}」的阶段性堆积。`;
+      if (isWinterWarmOrHot && wxPct['火'] >= 32) {
+        primaryUseful = wxPct['金'] <= 12 ? ['金', '水'] : ['水', '金'];
+        avoidElements = ['火'];
+        tiaohouText = `生于冬月但原局火气充足已无寒湿之忧，重在用「${primaryUseful.join('、')}」维持清润平衡，慎叠燥火。`;
+      } else if (isSummerCoolOrWet && wxPct['水'] >= 32) {
+        primaryUseful = ['火', '木'];
+        avoidElements = ['水'];
+        tiaohouText = `生于夏月但原局水气丰沛已无燥热之患，重在用「${primaryUseful.join('、')}」提振活力，慎叠寒水。`;
+      } else {
+        primaryUseful = [resWx, outWx];
+        const topWx = WX_ORDER.slice().sort((a, b) => wxPct[b] - wxPct[a])[0];
+        const minWx = WX_ORDER.slice().sort((a, b) => wxPct[a] - wxPct[b])[0];
+        const keMinWx = WX_ORDER[(WX_IDX[minWx] + 3) % 5];
+        const dynAvoid = wxPct[topWx] >= 26 ? topWx : keMinWx;
+        avoidElements = primaryUseful.includes(dynAvoid) ? [offWx] : [dynAvoid];
+        tiaohouText = `生于${isSpring ? '春季' : '秋季'}且原局中和，无极端寒燥偏枯，重在随大运流年灵活补短板，留意过旺方向「${avoidElements.join('、')}」的阶段性堆积。`;
+      }
     } else {
       primaryUseful = [resWx, dmWx];
       bufferUseful = [outWx];
       avoidElements = [offWx];
-      tiaohouText = `生于${isSpring ? '春季' : '秋季'}而底气${strengthTier}：稳住精力与安全感优先靠「${primaryUseful.join('、')}」托底，外部压力大时注意减少硬扛，借平台和伙伴合力推进。`;
+      tiaohouText = `气候相对可控而底气${strengthTier}：稳住精力与安全感优先靠「${primaryUseful.join('、')}」托底，外部压力大时注意减少硬扛，借平台和伙伴合力推进。`;
     }
   }
 
   if (wxPct['金'] >= 26 && wxPct['木'] >= 24 && wxPct['水'] <= 12 && !primaryUseful.includes('水')) {
     bufferUseful = [...new Set([...bufferUseful, '水'])];
   }
+  primaryUseful = [...new Set(primaryUseful)];
+  bufferUseful = [...new Set(bufferUseful.filter(x => !primaryUseful.includes(x)))];
+  avoidElements = [...new Set(avoidElements.filter(x => !primaryUseful.includes(x)))];
 
   const monthMainGod = pillars[1].hidden[0].tenGod;
   let gejuName = monthMainGod + '格';
-  if (pillars[1].changSheng === '临官') gejuName = '建禄格';
+  if (monthIsStrongRoot && (pillars[1].changSheng === '临官' || dayGanIdx % 2 === 1)) gejuName = '建禄格';
   else if (dayGanIdx % 2 === 0 && pillars[1].changSheng === '帝旺') gejuName = '羊刃格';
 
   const sortedWx = WX_ORDER.map(w => ({ wx: w, pct: wxPct[w] })).sort((a, b) => b.pct - a.pct);
@@ -1886,7 +2325,7 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const useStemsWeak = pillars.some(p => p.ganWx === mainUseWx && ['死', '绝', '墓', '病'].includes(p.changSheng));
 
   let dynamicVerifyText = '';
-  if (dominantWx.pct >= 32 || natalTriads.length > 0) {
+  if (dominantWx.pct >= 32 || natalTriads.length > 0 || natalSanHui.length > 0) {
     dynamicVerifyText += `• <strong>犯旺激怒预警：</strong>原局「${dominantWx.wx}」气占比偏高（${dominantWx.pct}%），在微弱流月若仅出现单薄五行硬冲旺神，容易引发短暂反克波动（如节奏突变、急躁上火），宜顺势疏导而非硬碰硬。<br>`;
   } else {
     dynamicVerifyText += `• <strong>动态顺逆校验：</strong>原局无极端单一五行霸盘，但仍需以十年大运和流年为主轴，不把单个好流月误当成长期拐点。<br>`;
@@ -1896,7 +2335,26 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     : `• <strong>虚浮受绊提醒：</strong>核心调和元素「${mainUseWx}」在原局根气偏浅或受制，好消息初期常呈“先积累声势/人脉、回报略滞后”的节奏；<br>`;
   dynamicVerifyText += `• <strong>忌神反用机制：</strong>遇到带冲合的年份未必皆凶——若恰好冲开闭锁的库位（辰戌丑未）或充当对立五行的通关桥梁，反而可能促成打破僵局的新选择。`;
 
-  // 9. 精准大运起运计算（生成 12 步用于内部近三年精确匹配，前端手风琴展示前 8 步）
+  // 全五行孤弱关键星扫描器
+  const solitaryKeyStars = [];
+  WX_ORDER.forEach(w => {
+    if (wxPct[w] <= 9) {
+      const attackerWx = WX_ORDER[(WX_IDX[w] + 3) % 5];
+      const isClimateKey = (needsSummerCool && w === '水') || (needsWinterWarm && w === '火') || primaryUseful.includes(w);
+      const isSupportKey = (strengthTier === '偏弱' || strengthTier === '中和偏弱') && (w === resWx || w === dmWx);
+      solitaryKeyStars.push({ wx: w, pct: wxPct[w], attackerWx, isClimateKey, isSupportKey });
+    }
+  });
+
+  // 组装供 recalcDecadeBalance 调用的底座上下文
+  const baseBaziCtx = {
+    pillars, wxWeight, totalW, dryEarthPts, wetEarthPts, dmWx,
+    strengthTier, primaryUseful, bufferUseful, avoidElements,
+    isSummer, isWinter, isWinterWarmOrHot, isSummerCoolOrWet, needsSummerCool, needsWinterWarm,
+    multiRootBonus
+  };
+
+  // 9. 精准大运起运计算（带精确 startMs 与每步大运独立动态重算 decCtx）
   const isYangYear = yearGanIdx % 2 === 0;
   const isForward = (isYangYear && gender === 'male') || (!isYangYear && gender === 'female');
   const targetJie = isForward ? nextJie : prevJie;
@@ -1922,10 +2380,13 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     const zIdx = (monthZhiIdx + step + 120) % 12;
     const sYear = firstDayunYear + (i - 1) * 10;
     const eYear = sYear + 9;
-    const sAge = sYear - stdParts.y + 1; // 虚岁
+    const sAge = sYear - stdParts.y + 1;
     const eAge = eYear - stdParts.y + 1;
     const dyGanWx = STEM_WX[gIdx];
     const dyZhiWx = BRANCH_WX[zIdx];
+
+    const dyShell = { ganIdx: gIdx, zhiIdx: zIdx, gan: STEMS[gIdx], zhi: BRANCHES[zIdx], ganWx: dyGanWx, zhiWx: dyZhiWx };
+    const decCtx = recalcDecadeBalance(baseBaziCtx, dyShell);
 
     const acuteEvents = [], chronicEvents = [];
     pillars.forEach(p => {
@@ -1946,10 +2407,12 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     });
 
     let frictionScore = 0;
-    if (avoidElements.includes(dyGanWx)) frictionScore += 1.0;
-    if (avoidElements.includes(dyZhiWx)) frictionScore += 1.3;
+    if (avoidElements.includes(dyGanWx)) frictionScore += 0.9;
+    if (avoidElements.includes(dyZhiWx)) frictionScore += 1.2;
     if (primaryUseful.includes(dyGanWx)) frictionScore -= 0.7;
+    else if (bufferUseful.includes(dyGanWx)) frictionScore -= 0.35;
     if (primaryUseful.includes(dyZhiWx)) frictionScore -= 1.0;
+    else if (bufferUseful.includes(dyZhiWx)) frictionScore -= 0.5;
     frictionScore += acuteEvents.length * 0.9 + chronicEvents.length * 0.6;
 
     const isHeadwind = frictionScore >= 1.5;
@@ -1969,11 +2432,23 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
       index: i, ganIdx: gIdx, zhiIdx: zIdx, gan: STEMS[gIdx], zhi: BRANCHES[zIdx],
       pillar: STEMS[gIdx] + BRANCHES[zIdx], ganWx: dyGanWx, zhiWx: dyZhiWx,
       tenGod: getTenGod(dayGanIdx, gIdx), startYear: sYear, endYear: eYear,
-      sAge, eAge, acuteEvents, chronicEvents, auxTriggered, isHeadwind, frictionScore, natureTag, years
+      startMs: makeBjtUtcMs(sYear, firstDayunMonth, firstDayunDay, 0, 0, 0),
+      sAge, eAge, decCtx, acuteEvents, chronicEvents, auxTriggered, isHeadwind, frictionScore, natureTag, years
     });
   }
 
-  // 10. 【升级】六十甲子日柱专属画像 + 十六组合格局交叉评述 + 当下阶段势能
+  // 严格按精确毫秒时间戳锚定当前真实大运
+  let activeDayunIdx = 0;
+  let notEnteredFirst = nowMs < allDayun[0].startMs;
+  if (!notEnteredFirst) {
+    for (let i = 0; i < allDayun.length; i++) {
+      if (nowMs >= allDayun[i].startMs) activeDayunIdx = i;
+      else break;
+    }
+  }
+  const curDy = allDayun[activeDayunIdx];
+
+  // 10. 六十甲子日柱专属画像 + 十六组合格局交叉评述 + 当下阶段势能
   const tgFreq = {};
   pillars.forEach((p, idx) => {
     if (!p.isDay) tgFreq[p.tenGod] = (tgFreq[p.tenGod] || 0) + (idx === 1 ? 2.2 : 1.5);
@@ -1990,9 +2465,9 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const tg2Info = TENGOD_PLAIN_MAP[topGod2];
 
   const matchedCombos = [];
-  if ((wxPct['火'] + wxPct['土'] >= 55 || (isSummer && wxPct['火'] >= 28)) && wxPct['水'] <= 20) matchedCombos.push('火炎土燥');
+  if ((wxPct['火'] + wxPct['土'] >= 55 || (needsSummerCool && wxPct['火'] >= 28)) && wxPct['水'] <= 20) matchedCombos.push('火炎土燥');
   if (wxPct['土'] >= 32 && wxPct['金'] <= 18) matchedCombos.push('土厚埋金');
-  if (isWinter && (wxPct['水'] + wxPct['金'] >= 52) && wxPct['火'] <= 15) matchedCombos.push('水冷金寒');
+  if (needsWinterWarm && (wxPct['水'] + wxPct['金'] >= 52) && wxPct['火'] <= 15) matchedCombos.push('水冷金寒');
   if (wxPct['金'] >= 26 && wxPct['木'] >= 24 && wxPct['水'] <= 12) matchedCombos.push('金木交战');
   if (wxPct['水'] >= 22 && wxPct['木'] >= 24 && wxPct['土'] <= 22 && !isWinter) matchedCombos.push('水木清华');
 
@@ -2020,17 +2495,17 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const kwList = [...jzProfile.tags];
   if (comboPrimary && !kwList.includes(comboPrimary.label)) kwList.push(comboPrimary.label);
 
-  const curDy = allDayun.find(d => curYear >= d.startYear && curYear <= d.endYear) || allDayun[0];
   let stageMomentum = '';
   if (curDy) {
+    const dySpan = notEnteredFirst ? `即将步入的 ${curDy.startYear}–${curDy.endYear}` : `目前所处的 ${curDy.startYear}–${curDy.endYear}`;
     if (curDy.natureTag === '顺势助力') {
-      stageMomentum = `就您目前所处的 ${curDy.startYear}–${curDy.endYear} 十年周期来看，整体处于「顺势上升与资源汇聚」的节奏，前面积累的经验与人脉更容易在此阶段落地见效，适合稳步放大自身优势。`;
+      stageMomentum = `就您${dySpan}十年周期来看，整体处于「顺势上升与资源汇聚」的节奏，前面积累的经验与人脉更容易在此阶段落地见效，适合稳步放大自身优势。`;
     } else if (curDy.natureTag === '变动承压') {
-      stageMomentum = `就您目前所处的 ${curDy.startYear}–${curDy.endYear} 十年周期来看，正值「外部环境洗牌与节奏重塑」阶段，工作或生活容易出现预期外的调整。把重心放在控成本、留余量、打磨硬实力上，熬过磨合期后反而能换来更稳的新局。`;
+      stageMomentum = `就您${dySpan}十年周期来看，正值「外部环境洗牌与节奏重塑」阶段，工作或生活容易出现预期外的调整。把重心放在控成本、留余量、打磨硬实力上，熬过磨合期后反而能换来更稳的新局。`;
     } else if (curDy.natureTag === '慢热熬炼') {
-      stageMomentum = `就您目前所处的 ${curDy.startYear}–${curDy.endYear} 十年周期来看，属于「先苦后甜、慢火沉淀」的节奏，很多努力带有延迟兑现特征，把战线拉长、专注深耕更容易迎来厚积薄发。`;
+      stageMomentum = `就您${dySpan}十年周期来看，属于「先苦后甜、慢火沉淀」的节奏，很多努力带有延迟兑现特征，把战线拉长、专注深耕更容易迎来厚积薄发。`;
     } else {
-      stageMomentum = `就您目前所处的 ${curDy.startYear}–${curDy.endYear} 十年周期来看，整体处于「平稳推进、边走边修」的节奏，非常适合按自己的步调夯实事业基本盘、照顾好生活与家庭。`;
+      stageMomentum = `就您${dySpan}十年周期来看，整体处于「平稳推进、边走边修」的节奏，非常适合按自己的步调夯实事业基本盘、照顾好生活与家庭。`;
     }
   }
 
@@ -2081,7 +2556,6 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
     ? '关系筛选提示：盘中能量偏强的一面，既体现为您的独立主见，也可能在现实中容易吸引性格较强势、节奏偏快或习惯回避冲突的伴侣。多观察对方在压力下的真实沟通方式，比空谈承诺更重要。'
     : '关系筛选提示：感情中重在同频与互相托举；遇到暧昧拉扯或口头承诺多于实际行动的对象时，保持清醒观察周期，把时间留给言行一致的人。';
 
-  // 先天起居与精力优劣三卡片（源自 index_2.html 优化架构，采用温和传统起居措辞）
   const elementRhythmSys = {
     '木': { name: '眼部舒缓与筋骨舒展', strong: '筋骨韧性与情绪疏解底子较佳，心情舒展时回血速度快', weak: '用眼疲劳、肩颈发紧及情绪憋闷引发的精力耗散' },
     '火': { name: '心气活力与睡眠深度', strong: '阳气循环与精力活力充沛，对阴冷环境的耐受度较好', weak: '睡眠偏浅、心绪易躁及熬夜后的内燥消耗' },
@@ -2117,9 +2591,11 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   } else if (secondWeakWx.pct <= 14) {
     natalVulns.push(`<strong>次级易耗（${elementRhythmSys[secondWeakWx.wx].name}）：</strong>「${secondWeakWx.wx}」气偏少（${secondWeakWx.pct}%），在换季或忙碌期容易出现${elementRhythmSys[secondWeakWx.wx].weak}。`);
   }
-  if (isSummer && wxPct['水'] <= 20) {
+  if (needsSummerCool && wxPct['水'] <= 20) {
     natalVulns.push('<strong>偏燥倾向：</strong>生于炎夏而水润偏少，熬夜、重油辣或情绪急躁时易觉口干心浮、睡眠偏浅。');
-  } else if (isWinter && wxPct['火'] <= 18) {
+  } else if (isWinterWarmOrHot && wxPct['火'] >= 30) {
+    natalVulns.push('<strong>木火偏亢倾向：</strong>虽生于冬月，但原局木火联手成势、暖意偏旺，熬夜、重油辣或情绪急躁时仍易口干心浮、睡眠偏浅。');
+  } else if (needsWinterWarm && wxPct['火'] <= 18) {
     natalVulns.push('<strong>偏寒倾向：</strong>生于寒冬而暖意偏微，畏寒手脚凉、循环偏慢与换季受凉是长期留意点。');
   }
   if (natalRhythmKeys.size > 0) {
@@ -2128,17 +2604,17 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   }
 
   let climateCare = '', sportCare = '';
-  if (isSummer || (wxPct['火'] + wxPct['土'] >= 54)) {
-    climateCare = '寒暖调理重在「润燥降温」：日常保证充足温白开水，饮食偏清润少炸烤，夏季和空调干燥房注意保湿与防脱水。';
-    sportCare = '运动首选游泳、慢跑、八段锦或傍晚快走等舒缓出汗项目，避免盛夏正午剧烈暴汗消耗精力。';
-  } else if (isWinter || (wxPct['水'] >= 34 && wxPct['火'] <= 16)) {
+  if (needsSummerCool || isWinterWarmOrHot || wxPct['火'] >= 32 || (wxPct['火'] + wxPct['土'] >= 54 && wxPct['水'] <= 24)) {
+    climateCare = '寒暖调理重在「清润降燥」：日常保证充足温白开水，饮食偏清润少炸烤与过量辛辣，干燥环境和熬夜后及时补水护润。';
+    sportCare = '运动首选游泳、慢跑、八段锦或傍晚快走等舒缓出汗项目，避免情绪急躁时剧烈暴汗消耗精力。';
+  } else if (needsWinterWarm || (wxPct['水'] >= 34 && wxPct['火'] <= 16)) {
     climateCare = '寒暖调理重在「温润提阳」：护住腰腹与脚踝保暖，多吃温热熟食、少喝冰饮，白天多晒太阳补足暖意。';
     sportCare = '运动首选快走、慢跑、力量训练或热身拉伸等能把身体练热、微微出汗的项目，搭配睡前温水泡脚。';
   } else if (wxPct['土'] >= 32) {
     climateCare = '起居调理重在「清淡疏滞」：三餐七分饱、减少精制糖与油腻宵夜，避免久坐加重身体沉重感。';
     sportCare = '运动首选每天 30 分钟以上持续有氧（快走、骑行、爬坡），帮身体把循环与轻盈感真正盘活。';
   } else if (wxPct['金'] >= 28 || wxPct['木'] >= 30) {
-    climateCare = '起居调理重在「舒心润燥」：保持室内空气流通湿润，换季及时增减衣物，学会用表达或书写释放紧绷情绪。';
+    climateCare = '起居调理重在「舒心润燥」：保持室内空气流通湿润，换季及时加减衣物，学会用表达或书写释放紧绷情绪。';
     sportCare = '运动首选羽毛球、普拉提、拉伸瑜伽与户外徒步，既能舒展筋骨又能给思绪有效减压。';
   } else {
     climateCare = '先天寒热较为平和，顺应「春舒展、夏补水、秋润燥、冬保暖」的四季节律饮食起居即可保持佳态。';
@@ -2147,17 +2623,20 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
   const routineCare = `建议将入睡时间稳定在 23:30 前；日常多顺应「${primaryUseful.join('、')}」对应的生活节奏与环境氛围，保持规律作息与自我关照习惯。`;
 
   return {
-    pillars, auxPalaces, dmGanIdx: dayGanIdx, dmWx,
+    unknownTime, pillars, auxPalaces, dmGanIdx: dayGanIdx, dmWx, resWx, outWx, weaWx, offWx, solitaryKeyStars,
     zodiac: ZODIACS[yearZhiIdx],
     birthYear: stdParts.y,
+    curBaziYear,
     xunKong: xunKong.map(i => BRANCHES[i]).join(''),
-    wxWeight, wxPct, supportScore, strengthTier,
-    gejuName, natalIssues, natalTriads, clashPairs, natalRhythmKeys,
+    xunKongIdx: xunKong,
+    wxWeight, totalW, dryEarthPts, wetEarthPts, multiRootBonus,
+    wxPct, supportScore: Math.round(supportScore * 10) / 10, strengthTier,
+    gejuName, natalIssues, natalTriads, natalSanHui, natalHalfTriads, clashPairs, natalRhythmKeys,
     dominantWx, weakestWx, secondWeakWx, primaryUseful, bufferUseful, avoidElements,
-    isSummer, isWinter, isSpring, isAutumn,
+    isSummer, isWinter, isSpring, isAutumn, isWinterWarmOrHot, isSummerCoolOrWet, needsSummerCool, needsWinterWarm,
     fuyiText, tiaohouPriority, tiaohouText, dynamicVerifyText,
     shenshaMap, prevJie, nextJie, jieQiWarning, portrait,
-    allDayun,
+    allDayun, activeDayunIdx, notEnteredFirst,
     dayun: {
       isForward, targetJieName: targetJie.name,
       startYears, startMonths, startDays,
@@ -2181,10 +2660,26 @@ function computeBaZiEngine(stdParts, tstParts, ziRule, gender) {
 
 function computeRecent3YearsRhythm(bazi) {
   const now = new Date();
-  const curYear = now.getFullYear();
-  const curQuarterIdx = Math.floor(now.getMonth() / 3);
-  const years = [curYear - 2, curYear - 1, curYear];
+  const curY = now.getFullYear();
+  const curM = now.getMonth() + 1;
+  const curD = now.getDate();
+  const nowMs = makeBjtUtcMs(curY, curM, curD, 12, 0, 0);
 
+  // 严格按天文立春与四立节气锚定当前所属八字年与传统四季索引
+  const jieList = getExactJieListRange(curY - 1, curY + 1);
+  const lcCur = jieList.find(j => j.name === '立春' && j.year === curY);
+  const curBaziYear = (lcCur && nowMs < lcCur.ms) ? (curY - 1) : curY;
+  const curLiXia = jieList.find(j => j.name === '立夏' && j.year === curBaziYear);
+  const curLiQiu = jieList.find(j => j.name === '立秋' && j.year === curBaziYear);
+  const curLiDong = jieList.find(j => j.name === '立冬' && j.year === curBaziYear);
+
+  let curSeasonIdx = 0;
+  if (curLiDong && nowMs >= curLiDong.ms) curSeasonIdx = 3;
+  else if (curLiQiu && nowMs >= curLiQiu.ms) curSeasonIdx = 2;
+  else if (curLiXia && nowMs >= curLiXia.ms) curSeasonIdx = 1;
+  else curSeasonIdx = 0;
+
+  const years = [curBaziYear - 2, curBaziYear - 1, curBaziYear];
   const natalBranches = bazi.pillars.map(p => p.zhiIdx);
   const auxBranches = bazi.auxPalaces.map(a => a.zhiIdx);
   const domWx = bazi.dominantWx.wx;
@@ -2193,15 +2688,15 @@ function computeRecent3YearsRhythm(bazi) {
 
   let natalBase = 2.55;
   natalBase += Math.min(bazi.natalRhythmKeys.size * 0.24, 0.52);
-  if ((bazi.isSummer && bazi.wxPct['水'] <= 18) || (bazi.isWinter && bazi.wxPct['火'] <= 16)) natalBase += 0.28;
+  if ((bazi.needsSummerCool && bazi.wxPct['水'] <= 18) || (bazi.needsWinterWarm && bazi.wxPct['火'] <= 16)) natalBase += 0.28;
   if (bazi.dominantWx.pct >= 35 || bazi.weakestWx.pct <= 6) natalBase += 0.20;
   if (bazi.dominantWx.pct <= 28 && bazi.weakestWx.pct >= 10 && bazi.natalRhythmKeys.size === 0) natalBase -= 0.25;
 
   const quartersMeta = [
-    { q: 1, name: 'Q1', season: '春季', wx: '木', zhis: [2, 3, 4], seasonalHint: '眼部放松、肩颈拉伸与情绪舒解', seasonalShort: '春季换季舒筋与防风', seasonalRx: /眼|肩颈|筋骨|舒展|情绪/ },
-    { q: 2, name: 'Q2', season: '夏季', wx: '火', zhis: [5, 6, 7], seasonalHint: '睡眠深度、午间小憩与防暑补水', seasonalShort: '夏季防暑补水与午间小憩', seasonalRx: /睡眠|心绪|补水|内燥|心火/ },
-    { q: 3, name: 'Q3', season: '秋季', wx: '金', zhis: [8, 9, 10], seasonalHint: '换季嗓音润泽、呼吸顺畅与皮肤保湿', seasonalShort: '秋季润燥保湿与早晚保暖', seasonalRx: /呼吸|嗓音|咽喉|皮肤|润燥/ },
-    { q: 4, name: 'Q4', season: '冬季', wx: '水', zhis: [11, 0, 1], seasonalHint: '腰膝保暖、早睡蓄能与温热饮食', seasonalShort: '冬季防寒保暖与养精蓄锐', seasonalRx: /腰膝|保暖|畏寒|蓄能|水液/ }
+    { q: 1, name: '春', rangeLabel: '立春–立夏', midMonth: 3, midDay: 20, season: '春季', wx: '木', zhis: [2, 3, 4], seasonalHint: '眼部放松、肩颈拉伸与情绪舒解', seasonalShort: '春季换季舒筋与防风', seasonalRx: /眼|肩颈|筋骨|舒展|情绪/ },
+    { q: 2, name: '夏', rangeLabel: '立夏–立秋', midMonth: 6, midDay: 21, season: '夏季', wx: '火', zhis: [5, 6, 7], seasonalHint: '睡眠深度、午间小憩与防暑补水', seasonalShort: '夏季防暑补水与午间小憩', seasonalRx: /睡眠|心绪|补水|内燥|心火/ },
+    { q: 3, name: '秋', rangeLabel: '立秋–立冬', midMonth: 9, midDay: 22, season: '秋季', wx: '金', zhis: [8, 9, 10], seasonalHint: '换季嗓音润泽、呼吸顺畅与皮肤保湿', seasonalShort: '秋季润燥保湿与早晚保暖', seasonalRx: /呼吸|嗓音|咽喉|皮肤|润燥/ },
+    { q: 4, name: '冬', rangeLabel: '立冬–立春', midMonth: 12, midDay: 21, season: '冬季', wx: '水', zhis: [11, 0, 1], seasonalHint: '腰膝保暖、早睡蓄能与温热饮食', seasonalShort: '冬季防寒保暖与养精蓄锐', seasonalRx: /腰膝|保暖|畏寒|蓄能|水液/ }
   ];
 
   const wxGuide = {
@@ -2255,6 +2750,41 @@ function computeRecent3YearsRhythm(bazi) {
       care: '饮食宜清淡少油少糖，保持规律作息；若本阶段原计划安排日常洁牙护理、拉伸理疗或常规年度检查，这类主动保养非常顺应节律。',
       natureOverride: '多维承压 / 运化与齿骨敏感（土库冲刑）'
     },
+    'metal_chop_weak_wood': {
+      sysName: '眼部放松、肩颈筋骨与情绪舒展（旺金克弱木）',
+      parts: '用眼酸胀疲劳、肩颈腰背紧绷、情绪偏急以及肢体活动易拉伤',
+      travel: '本阶段金木张力与变动感并存，高频出差、驾车或运动热身务必放慢节奏，严防扭伤磕碰',
+      care: '减少熬夜与晚间过度用眼，坚持肩颈核心拉伸，通过温和有氧运动释放筋骨紧绷。',
+      natureOverride: '金木硬碰 / 筋骨与眼部高敏（旺金制弱木）'
+    },
+    'earth_dry_weak_water': {
+      sysName: '津液补水、精力回血与晚间睡眠（土燥克弱水）',
+      parts: '口干脱水、精力恢复偏慢、晚间浅眠多梦以及水液循环敏感',
+      travel: '干燥环境或长途奔波期间及时补水，切忌连续熬夜透支',
+      care: '保证每日足量温白开水，减少高盐重辣饮食，守住 23:30 前入睡习惯有助稳步回血。',
+      natureOverride: '津液暗耗 / 睡眠与回血高敏（土燥制弱水）'
+    },
+    'water_quench_weak_fire': {
+      sysName: '保暖提阳、循环活力与精力提振（旺水克弱火）',
+      parts: '手脚畏寒怕冷、循环偏缓、易感疲乏以及冬季精力回落明显',
+      travel: '雨雪降温或空调房内重点护住颈背、腰腹与脚踝，清晨运动前做足热身',
+      care: '饮食偏向温热熟食、减少冰饮生冷；白天适度晒太阳并坚持温和有氧提振活力，睡前温水泡脚效果显著。',
+      natureOverride: '寒湿承压 / 循环与暖意偏弱（旺水制弱火）'
+    },
+    'fire_melt_weak_metal': {
+      sysName: '换季嗓音、呼吸润泽与皮肤保湿（旺火克弱金）',
+      parts: '嗓音与咽喉偏干、换季呼吸敏感以及皮肤干燥泛红',
+      travel: '干燥大风或温差波动期注意佩戴防护口罩与护颈，避开烟尘油烟刺激',
+      care: '多饮温水与清润汤饮（如梨汤、银耳），室内适度加湿，减少煎炸辛辣食物。',
+      natureOverride: '燥热耗润 / 呼吸与皮肤高敏（旺火销弱金）'
+    },
+    'wood_over_weak_earth': {
+      sysName: '饮食胃口、消化节奏与情绪联动（旺木克弱土）',
+      parts: '胃口起伏、饮食消化偏慢以及忙碌压力大时的腹部胀滞感',
+      travel: '差旅与忙碌期间切忌饥一顿饱一顿或空腹奔波，随身备些温和垫饥食物',
+      care: '三餐定时七分饱、少生冷刺激；情绪紧绷时先通过快走或倾诉释放压力，避免带着焦虑进食。',
+      natureOverride: '情志牵胃 / 饮食与情绪高敏（旺木制弱土）'
+    },
     'element_provoke': {
       sysName: '作息节律与易敏方向联动（犯旺激怒）',
       parts: '精力消耗加快、睡眠深度下降、精神弦线偏紧以及原局薄弱环节的反复提醒',
@@ -2270,20 +2800,40 @@ function computeRecent3YearsRhythm(bazi) {
     'fire_water_provoke': ['巳亥冲', '子午冲'],
     'earth_metal_dental_bone': ['丑未戌刑', '丑未冲', '辰戌冲'],
     'wet_earth_fire_stagnation': ['丑未冲', '辰戌冲'],
-    'dry_earth_water_block': ['丑未冲', '辰戌冲']
+    'dry_earth_water_block': ['丑未冲', '辰戌冲'],
+    'metal_chop_weak_wood': ['寅申冲', '卯酉冲', '寅巳申刑']
   };
 
-  const points = [];
-  let currentMarkerIndex = -1;
+  const hasNatalTG = (names) => bazi.pillars.some(p => (!p.isDay && names.includes(p.tenGod)) || p.hidden.some(h => names.includes(h.tenGod)));
 
-  years.forEach((yr, yOff) => {
-    const dy = bazi.allDayun.find(d => yr >= d.startYear && yr <= d.endYear) || bazi.allDayun[0];
+  // 精确按时间点锚定所属大运及是否处于交脱运换气窗口（前后 120 天）
+  const getDayunAtMs = (ms) => {
+    let idx = 0;
+    const beforeFirst = ms < bazi.allDayun[0].startMs;
+    if (!beforeFirst) {
+      for (let i = 0; i < bazi.allDayun.length; i++) {
+        if (ms >= bazi.allDayun[i].startMs) idx = i;
+        else break;
+      }
+    }
+    const dy = bazi.allDayun[idx];
+    const nextDy = bazi.allDayun[idx + 1] || null;
+    const distCur = Math.abs(ms - dy.startMs) / 86400000;
+    const distNext = nextDy ? Math.abs(nextDy.startMs - ms) / 86400000 : 9999;
+    const isTransitionWindow = !beforeFirst && (distCur <= 120 || distNext <= 120);
+    return { dy, isTransitionWindow };
+  };
 
-    // 1. 宏观大运基线（按每一年对应大运实时计算，精准处理跨大运交接年）
+  const macroCache = new Map();
+  const getMacroForDy = (dy) => {
+    if (macroCache.has(dy.index)) return macroCache.get(dy.index);
+    const decCtx = dy.decCtx || recalcDecadeBalance(bazi, dy);
     let dyMod = 0;
     const dyClashMonthOrDay = [];
     if (bazi.primaryUseful.includes(dy.zhiWx)) dyMod -= 0.42;
+    else if (bazi.bufferUseful.includes(dy.zhiWx)) dyMod -= 0.26;
     if (bazi.primaryUseful.includes(dy.ganWx)) dyMod -= 0.22;
+    else if (bazi.bufferUseful.includes(dy.ganWx)) dyMod -= 0.14;
     if (bazi.avoidElements.includes(dy.zhiWx)) dyMod += 0.50;
     if (bazi.avoidElements.includes(dy.ganWx)) dyMod += 0.26;
 
@@ -2305,23 +2855,33 @@ function computeRecent3YearsRhythm(bazi) {
     });
     dyMod += Math.min(dyClashScore, 0.85);
 
-    if (bazi.isSummer && dy.zhiWx === '水' && dyClashScore < 0.4) dyMod -= 0.28;
-    if (bazi.isWinter && dy.zhiWx === '火' && dyClashScore < 0.4) dyMod -= 0.28;
-    if (bazi.isSummer && (dy.zhiWx === '火' || dy.zhi === '未' || dy.zhi === '戌')) dyMod += 0.30;
-    if (bazi.isWinter && dy.zhiWx === '水') dyMod += 0.25;
-    if (bazi.isSummer && (dy.zhi === '丑' || dy.zhi === '辰') && bazi.avoidElements.includes('火')) dyMod -= 0.12;
+    if ((bazi.needsSummerCool || bazi.isWinterWarmOrHot) && dy.zhiWx === '水' && dyClashScore < 0.4) dyMod -= 0.28;
+    if (bazi.needsWinterWarm && dy.zhiWx === '火' && dyClashScore < 0.4) dyMod -= 0.28;
+    if ((bazi.needsSummerCool || bazi.isWinterWarmOrHot) && (dy.zhiWx === '火' || dy.zhi === '未' || dy.zhi === '戌')) dyMod += 0.30;
+    if (bazi.needsWinterWarm && dy.zhiWx === '水') dyMod += 0.25;
+    if ((bazi.needsSummerCool || bazi.isWinterWarmOrHot) && (dy.zhi === '丑' || dy.zhi === '辰') && bazi.avoidElements.includes('火')) dyMod -= 0.12;
 
     const macroBase = Math.max(2.0, Math.min(4.65, natalBase + dyMod));
     const natalDySet = new Set([...natalBranches, dy.zhiIdx]);
     const natalDyTriads = detectTriads(Array.from(natalDySet)).map(t => t.name);
+    const obj = { dy, decCtx, macroBase, dyClashMonthOrDay, natalDySet, natalDyTriads };
+    macroCache.set(dy.index, obj);
+    return obj;
+  };
 
-    // 2. 中观流年演算
-    const age = yr - bazi.birthYear + 1;
+  const yearEvalCache = new Map();
+  const getYearEval = (macro, yr) => {
+    const key = `${macro.dy.index}-${yr}`;
+    if (yearEvalCache.has(key)) return yearEvalCache.get(key);
+    const { dy, decCtx, dyClashMonthOrDay, natalDySet, natalDyTriads } = macro;
     const yg = ((yr - 4) % 10 + 10) % 10;
     const yz = ((yr - 4) % 12 + 12) % 12;
     const yrGanWx = STEM_WX[yg];
     const yrZhiWx = BRANCH_WX[yz];
     const yrGZ = STEMS[yg] + BRANCHES[yz];
+    const yrGanTG = getTenGod(bazi.dmGanIdx, yg);
+    const yrZhiMainTG = getTenGod(bazi.dmGanIdx, STEMS.indexOf(HIDDEN_STEMS[BRANCHES[yz]][0]));
+    const isWeakInDy = (decCtx.decTier === '偏弱' || decCtx.decTier === '中和偏弱');
 
     let yearMod = 0;
     let yearEvents = [];
@@ -2329,9 +2889,13 @@ function computeRecent3YearsRhythm(bazi) {
 
     let yrAcuteFlag = false;
     let yrMetalConflict = false;
+    let yrSolitaryMode = null;
+    let yrSolitaryFocusWx = null;
     let yrEarthMetalPunish = false;
     let yrWaterFireDetonate = false;
     let dyYrChuan = false;
+    let yrMentalStress = 0;
+    let yrDigestionStress = 0;
     let yrRhythmTags = new Set();
 
     if (yg === dy.ganIdx && yz === dy.zhiIdx) {
@@ -2437,19 +3001,73 @@ function computeRecent3YearsRhythm(bazi) {
         pushYearEvent(100, 'detonate_2v1', `十年阶段与当年形成双重对冲共振（二${BRANCHES[yz]}冲一${dy.zhi}，引爆大运与${item.pillar.label}${item.type === 'tkdc' ? '天克地冲' : '相冲'}）`);
         yrRhythmTags.add(item.ck);
         if (item.ck === '巳亥冲' || item.ck === '子午冲') yrWaterFireDetonate = true;
-        const primaryWx0 = bazi.primaryUseful[0];
+        const primaryWx0 = decCtx.decUseful[0];
         if (primaryWx0 && WX_ORDER[(WX_IDX[yrGanWx] + 2) % 5] === primaryWx0) {
           if (bazi.pillars.some(pp => !pp.isDay && pp.ganWx === primaryWx0)) {
             yearMod += 0.28;
-            pushYearEvent(84, 'hurt_tiaohou', `当年能量削弱了原局核心平衡元素（${STEMS[yg]}${yrGanWx}直伤调候${primaryWx0}）`);
+            pushYearEvent(84, 'hurt_tiaohou', `当年能量削弱了本运核心平衡元素（${STEMS[yg]}${yrGanWx}直伤调候${primaryWx0}）`);
           }
         }
         break;
       }
     }
 
-    detectTriads(Array.from(activeSet)).forEach(t => {
-      if (bazi.avoidElements.includes(t.wx) && !natalDyTriads.includes(t.name)) {
+    yearMod += evaluateHeAndKongWang(bazi, decCtx, dy, yg, yz, pushYearEvent);
+
+    // 全五行孤弱关键星通用检测
+    const activeTriads = detectTriads(Array.from(activeSet));
+    const solitaryModeMap = {
+      '木': { mode: 'metal_chop_weak_wood', msg: '原局木气偏薄叠加岁运旺金压制，眼部与肩颈筋骨承压（旺金克弱木）' },
+      '水': { mode: 'earth_dry_weak_water', msg: '原局水气偏薄叠加岁运燥土耗制，补水睡眠与回血易显紧绷（土燥克弱水）' },
+      '火': { mode: 'water_quench_weak_fire', msg: '原局火气偏薄叠加岁运旺水冲克，保暖循环与精力提振需护持（旺水克弱火）' },
+      '金': { mode: 'fire_melt_weak_metal', msg: '原局金气偏薄叠加岁运旺火灼炼，换季嗓音呼吸与皮肤易偏燥敏（旺火克弱金）' },
+      '土': { mode: 'wood_over_weak_earth', msg: '原局土气偏薄叠加岁运旺木强克，饮食运化与情绪应激联动明显（旺木克弱土）' }
+    };
+    for (const sk of bazi.solitaryKeyStars) {
+      const atk = sk.attackerWx;
+      const hitAux = bazi.auxPalaces.filter(a =>
+        (a.zhiWx === sk.wx || a.ganWx === sk.wx) &&
+        (isChong(yz, a.zhiIdx) || (yz === a.zhiIdx && isChong(dy.zhiIdx, a.zhiIdx)))
+      );
+      const yrPureAtk = (yrGanWx === atk && yrZhiWx === atk);
+      const dyYrAtk = (dy.zhiWx === atk && yrZhiWx === atk);
+      const triadAtk = activeTriads.some(t => t.wx === atk);
+      const woodMetalClash = (sk.wx === '木' && (dyYrChong === '寅申冲' || dyYrChong === '卯酉冲'));
+      const dryEarthHitWater = (sk.wx === '水' && (dy.zhi === '未' || dy.zhi === '戌') && (yrZhiWx === '火' || yz === 7 || yz === 10));
+
+      if (hitAux.length > 0 || yrPureAtk || (dyYrAtk && (sk.isClimateKey || sk.isSupportKey || triadAtk)) || woodMetalClash || dryEarthHitWater) {
+        yrSolitaryMode = solitaryModeMap[sk.wx].mode;
+        yrSolitaryFocusWx = sk.wx;
+        if (sk.wx === '木') yrMetalConflict = true;
+        yrAcuteFlag = true;
+        const auxNames = hitAux.map(a => `${a.name}${a.gan}${a.zhi}`).join('、');
+        yearMod += hitAux.length > 0 ? 0.62 : 0.42;
+        pushYearEvent(90, `solitary_hit_${sk.wx}`,
+          hitAux.length > 0
+            ? `原局${sk.wx}气偏薄，当年旺${atk}直接冲克隐藏${sk.wx}根（冲克${auxNames}）`
+            : solitaryModeMap[sk.wx].msg
+        );
+        break;
+      }
+    }
+
+    // 十神情志压力联动
+    const activeStemTGs = [...bazi.pillars.filter(p => !p.isDay).map(p => p.tenGod), dy.tenGod, yrGanTG];
+    if ((yrGanTG === '偏印' || yrZhiMainTG === '偏印') && hasNatalTG(['食神']) && !activeStemTGs.includes('偏财')) {
+      yearMod += 0.35; yrDigestionStress += 0.55; yrMentalStress += 0.35;
+      pushYearEvent(67, 'tg_xiao_duo_shi', '情绪易偏内收闷滞，连带胃口运化与精力节奏放缓（枭神夺食）');
+    }
+    if ((yrGanTG === '七杀' || yrZhiMainTG === '七杀') && isWeakInDy && !activeStemTGs.includes('食神') && !activeStemTGs.includes('正印')) {
+      yearMod += 0.40; yrMentalStress += 0.60;
+      pushYearEvent(69, 'tg_qisha_stress', '外界负荷与精神张力偏高，需防高压思虑引发浅眠（七杀攻身）');
+    }
+    if ((yrGanTG === '正财' || yrGanTG === '偏财' || yrZhiWx === bazi.weaWx) && isWeakInDy && hasNatalTG(['正印', '偏印'])) {
+      yearMod += 0.30; yrMentalStress += 0.45;
+      pushYearEvent(64, 'tg_cai_huai_yin', '外务奔波操心偏多，容易挤压休息与精力回血空间（身弱财耗印）');
+    }
+
+    activeTriads.forEach(t => {
+      if (decCtx.decAvoid.includes(t.wx) && !natalDyTriads.includes(t.name)) {
         yearMod += 0.45;
         pushYearEvent(70, `sanhe_${t.wx}`, `当年「${t.wx}」气显著聚拢偏盛（合${t.name}）`);
       }
@@ -2457,31 +3075,32 @@ function computeRecent3YearsRhythm(bazi) {
 
     let auxHit = false;
     auxBranches.forEach(ab => { if (isChong(yz, ab) || isXing(yz, ab) || isChuanHai(yz, ab)) auxHit = true; });
-    if (auxHit) yearMod += 0.25;
+    if (auxHit && !yrSolitaryMode) yearMod += 0.25;
 
-    if (bazi.avoidElements.includes(yrZhiWx)) yearMod += 0.55;
-    if (bazi.avoidElements.includes(yrGanWx)) yearMod += 0.28;
-    if (bazi.primaryUseful.includes(yrZhiWx) && !yrAcuteFlag) yearMod -= 0.58;
-    if (bazi.primaryUseful.includes(yrGanWx) && !yrAcuteFlag) yearMod -= 0.26;
+    if (decCtx.decAvoid.includes(yrZhiWx)) yearMod += 0.55;
+    if (decCtx.decAvoid.includes(yrGanWx)) yearMod += 0.28;
+    if (decCtx.decUseful.includes(yrZhiWx) && !yrAcuteFlag) yearMod -= 0.58;
+    else if (decCtx.decBuffer.includes(yrZhiWx) && !yrAcuteFlag) yearMod -= 0.28;
+    if (decCtx.decUseful.includes(yrGanWx) && !yrAcuteFlag) yearMod -= 0.26;
+    else if (decCtx.decBuffer.includes(yrGanWx) && !yrAcuteFlag) yearMod -= 0.14;
 
-    // 湿土焖火 / 燥土阻水（严格限定地支湿燥土、流年未冲破大运土支，不覆盖高敏主症）
     const isDyWetEarth = (dy.zhi === '丑' || dy.zhi === '辰');
     const isDyDryEarth = (dy.zhi === '未' || dy.zhi === '戌');
     const dyEarthNotBroken = !isChong(yz, dy.zhiIdx);
-    const noHighRiskOverride = !yrEarthMetalPunish && !yrWaterFireDetonate;
+    const noHighRiskOverride = !yrEarthMetalPunish && !yrWaterFireDetonate && !yrSolitaryMode;
 
     const isWetEarthDampenFire = isDyWetEarth && dyEarthNotBroken && noHighRiskOverride
-      && (yrGanWx === '火' || yrZhiWx === '火') && (bazi.avoidElements.includes('火') || bazi.isSummer);
+      && (yrGanWx === '火' || yrZhiWx === '火') && (decCtx.decAvoid.includes('火') || bazi.needsSummerCool || bazi.isWinterWarmOrHot);
     const isDryEarthBlockWater = isDyDryEarth && dyEarthNotBroken && noHighRiskOverride
-      && (yrGanWx === '水' || yrZhiWx === '水') && (bazi.avoidElements.includes('水') || bazi.isWinter);
+      && (yrGanWx === '水' || yrZhiWx === '水') && (decCtx.decAvoid.includes('水') || bazi.needsWinterWarm || (bazi.dmWx === '水' && decCtx.decAvoid.includes('土')));
 
-    if (bazi.isSummer && (yrGanWx === '火' || yrZhiWx === '火') && bazi.wxPct['水'] <= 20) {
+    if ((bazi.needsSummerCool || bazi.isWinterWarmOrHot) && (yrGanWx === '火' || yrZhiWx === '火') && (bazi.wxPct['水'] <= 20 || bazi.wxPct['火'] >= 34)) {
       yearMod += isWetEarthDampenFire ? 0.20 : 0.45;
       pushYearEvent(65, 'climate_hot', isWetEarthDampenFire
         ? '体内偏热被湿滞包裹，转为运化偏缓与身体闷倦（湿土焖火）'
         : '偏热偏燥气场叠加，精力消耗偏快（炎燥叠加）');
     }
-    if (bazi.isWinter && (yrGanWx === '水' || yrZhiWx === '水') && bazi.wxPct['火'] <= 18) {
+    if ((bazi.needsWinterWarm && (yrGanWx === '水' || yrZhiWx === '水') && bazi.wxPct['火'] <= 18) || (isDryEarthBlockWater && bazi.dmWx === '水')) {
       yearMod += isDryEarthBlockWater ? 0.20 : 0.40;
       pushYearEvent(65, 'climate_cold', isDryEarthBlockWater
         ? '水湿运化受阻，循环与精力回升偏慢（燥土阻水）'
@@ -2491,14 +3110,14 @@ function computeRecent3YearsRhythm(bazi) {
     if ((yrGanWx === '木' || yrZhiWx === '木') && bazi.wxPct['金'] >= 24) yrMetalConflict = true;
 
     let yrSuperStrongWx = null;
-    if (yrGanWx === yrZhiWx && bazi.avoidElements.includes(yrGanWx)) {
+    if (yrGanWx === yrZhiWx && decCtx.decAvoid.includes(yrGanWx)) {
       yrSuperStrongWx = yrGanWx;
-    } else if (bazi.avoidElements.includes(yrZhiWx) && bazi.wxPct[yrZhiWx] >= 30 && (yrGanWx === yrZhiWx || WX_ORDER[(WX_IDX[yrGanWx] + 1) % 5] === yrZhiWx)) {
+    } else if (decCtx.decAvoid.includes(yrZhiWx) && bazi.wxPct[yrZhiWx] >= 30 && (yrGanWx === yrZhiWx || WX_ORDER[(WX_IDX[yrGanWx] + 1) % 5] === yrZhiWx)) {
       yrSuperStrongWx = yrZhiWx;
     }
 
     if (yearMod > 2.65) yearMod = 2.65 + (yearMod - 2.65) * 0.55;
-    yearMod = Math.max(-0.95, Math.min(3.45, yearMod));
+    yearMod = Math.max(-0.95, Math.min(3.55, yearMod));
 
     const seenEvText = new Set();
     const sortedYearEvents = yearEvents
@@ -2510,10 +3129,36 @@ function computeRecent3YearsRhythm(bazi) {
         return true;
       });
 
-    // 3. 微观季度开关
+    const resObj = {
+      yz, yrGanWx, yrZhiWx, yrGZ, yearMod, sortedYearEvents,
+      yrAcuteFlag, yrMetalConflict, yrSolitaryMode, yrSolitaryFocusWx,
+      yrEarthMetalPunish, yrWaterFireDetonate, dyYrChuan, yrSuperStrongWx,
+      isWetEarthDampenFire, isDryEarthBlockWater, yrMentalStress, yrDigestionStress, yrRhythmTags
+    };
+    yearEvalCache.set(key, resObj);
+    return resObj;
+  };
+
+  const points = [];
+  let currentMarkerIndex = -1;
+
+  years.forEach((yr, yOff) => {
+    const age = yr - bazi.birthYear + 1;
     quartersMeta.forEach((qm, qIdx) => {
       const globalIdx = yOff * 4 + qIdx;
-      if (yr === curYear && qIdx === curQuarterIdx) currentMarkerIndex = globalIdx;
+      if (yr === curBaziYear && qIdx === curSeasonIdx) currentMarkerIndex = globalIdx;
+
+      const midMs = makeBjtUtcMs(yr, qm.midMonth, qm.midDay, 12, 0, 0);
+      const { dy, isTransitionWindow } = getDayunAtMs(midMs);
+      const macro = getMacroForDy(dy);
+      const effCtx = macro.decCtx;
+      const yEval = getYearEval(macro, yr);
+      const {
+        yz, yrGanWx, yrZhiWx, yrGZ, yearMod, sortedYearEvents,
+        yrAcuteFlag, yrMetalConflict, yrSolitaryMode, yrSolitaryFocusWx,
+        yrEarthMetalPunish, yrWaterFireDetonate, dyYrChuan, yrSuperStrongWx,
+        isWetEarthDampenFire, isDryEarthBlockWater, yrMentalStress, yrDigestionStress, yrRhythmTags
+      } = yEval;
 
       let qMod = 0, qClashYear = false, qClashNatal = false, qMetalActive = yrMetalConflict;
       if (qm.zhis.some(z => isChong(z, yz))) { qMod += 0.45; qClashYear = true; }
@@ -2532,7 +3177,7 @@ function computeRecent3YearsRhythm(bazi) {
       const qClash = qClashYear || qClashNatal;
       const qDoubleClash = qClashYear && qClashNatal;
       const qAttackTarget = WX_ORDER[(WX_IDX[qm.wx] + 2) % 5];
-      const qProvokesDominant = Boolean(yrSuperStrongWx && qAttackTarget === yrSuperStrongWx && (bazi.primaryUseful.includes(qm.wx) || qClash) && (qClash || yrGanWx === yrZhiWx));
+      const qProvokesDominant = Boolean(yrSuperStrongWx && qAttackTarget === yrSuperStrongWx && (effCtx.decUseful.includes(qm.wx) || qClash) && (qClash || yrGanWx === yrZhiWx));
 
       let focusWx = weakWx;
       let rhythmMode = 'normal';
@@ -2543,36 +3188,50 @@ function computeRecent3YearsRhythm(bazi) {
         if (qm.wx === '水' && qAttackTarget === '火') { rhythmMode = 'water_fire_provoke'; qMetalActive = true; }
         else if (qm.wx === '火' && qAttackTarget === '水') rhythmMode = 'fire_water_provoke';
         else rhythmMode = 'element_provoke';
-      } else if (bazi.avoidElements.includes(qm.wx)) {
+      } else if (effCtx.decAvoid.includes(qm.wx)) {
         qMod += 0.65; focusWx = qAttackTarget;
       } else if (qm.wx === domWx && bazi.dominantWx.pct >= 30) {
         qMod += 0.45; focusWx = domKeWx;
       } else if (qAttackTarget === weakWx) {
         qMod += 0.42; focusWx = weakWx;
-      } else if (bazi.primaryUseful.includes(qm.wx) && !qClash) {
+      } else if (effCtx.decUseful.includes(qm.wx) && !qClash) {
         qMod -= 0.50; focusWx = qm.wx;
+      } else if (effCtx.decBuffer.includes(qm.wx) && !qClash) {
+        qMod -= 0.24; focusWx = qm.wx;
       } else {
         qMod += (qIdx === 1 || qIdx === 3) ? 0.12 : -0.08; focusWx = qm.wx;
       }
+
+      if (isTransitionWindow) qMod += 0.35;
 
       if (isWetEarthDampenFire) {
         if (qm.q === 2) { qMod -= 0.45; focusWx = '土'; rhythmMode = 'wet_earth_fire_stagnation'; }
         else if (qm.q === 1 && !qProvokesDominant) { qMod -= 0.15; focusWx = '土'; rhythmMode = 'wet_earth_fire_stagnation'; }
         else if (qm.q === 3 && !qProvokesDominant) { qMod += 0.10; focusWx = '土'; rhythmMode = 'wet_earth_fire_stagnation'; }
       } else {
-        if (qm.q === 2 && (bazi.isSummer || bazi.wxPct['火'] + bazi.wxPct['土'] >= 50) && (yrGanWx === '火' || yrZhiWx === '火')) { qMod += 0.42; focusWx = '水'; }
+        if (qm.q === 2 && (bazi.needsSummerCool || bazi.isWinterWarmOrHot || bazi.wxPct['火'] + bazi.wxPct['土'] >= 50) && (yrGanWx === '火' || yrZhiWx === '火')) { qMod += 0.42; focusWx = '水'; }
       }
 
       if (isDryEarthBlockWater) {
         if (qm.q === 4 && !qProvokesDominant) { qMod -= 0.35; focusWx = '土'; rhythmMode = 'dry_earth_water_block'; }
       } else {
-        if (qm.q === 4 && (bazi.isWinter || bazi.wxPct['水'] >= 32) && (yrGanWx === '水' || yrZhiWx === '水')) { qMod += 0.38; focusWx = '火'; }
+        if (qm.q === 4 && (bazi.needsWinterWarm || (!bazi.isWinterWarmOrHot && bazi.wxPct['水'] >= 32)) && (yrGanWx === '水' || yrZhiWx === '水')) { qMod += 0.38; focusWx = '火'; }
       }
 
       const canOverrideToHigh = (rhythmMode === 'normal' || rhythmMode === 'wet_earth_fire_stagnation' || rhythmMode === 'dry_earth_water_block');
       if (yrEarthMetalPunish) {
         if (qm.q === 3 || qm.q === 4) { qMod += (qm.q === 3 ? 0.55 : 0.35); qMetalActive = true; }
         if (canOverrideToHigh) { rhythmMode = 'earth_metal_dental_bone'; focusWx = '土'; }
+      }
+      if (yrSolitaryMode) {
+        const solSeasonBoost =
+          (yrSolitaryFocusWx === '木' && (qm.q === 1 || qm.q === 3)) ||
+          (yrSolitaryFocusWx === '水' && (qm.q === 2 || qm.q === 4)) ||
+          (yrSolitaryFocusWx === '火' && (qm.q === 4 || qm.q === 2)) ||
+          (yrSolitaryFocusWx === '金' && (qm.q === 2 || qm.q === 3)) ||
+          (yrSolitaryFocusWx === '土' && (qm.q === 1 || qm.q === 3));
+        if (solSeasonBoost) qMod += 0.38;
+        if (canOverrideToHigh) { rhythmMode = yrSolitaryMode; focusWx = yrSolitaryFocusWx; }
       }
       if (yrWaterFireDetonate) {
         if (qm.q === 2 || qm.q === 4) qMod += 0.12;
@@ -2582,31 +3241,31 @@ function computeRecent3YearsRhythm(bazi) {
       if (qm.wx === '金' && (qClash || yrAcuteFlag)) qMetalActive = true;
 
       const harmonic = ((yr * 7 + qIdx * 3 + dy.zhiIdx) % 5 - 2) * 0.06;
-      qMod = Math.max(-0.68, Math.min(2.15, qMod + harmonic));
+      qMod = Math.max(-0.68, Math.min(2.25, qMod + harmonic));
 
-      const score = Math.max(1.4, Math.min(9.5, Math.round((macroBase + yearMod + qMod) * 10) / 10));
+      const score = Math.max(1.4, Math.min(9.5, Math.round((macro.macroBase + yearMod + qMod) * 10) / 10));
 
-      // 统一四档黄金标尺：1.0–4.8 / 4.9–6.6 / 6.7–8.2 / 8.3–10.0
+      // 全系统严格统一 4.9 / 6.7 / 8.3 四档标尺（彻底消除 0.1 分边界缝隙）
       let levelLabel = '平稳常态', levelColor = 'emerald';
       if (score >= 8.3) { levelLabel = '重点养护'; levelColor = 'rose'; }
       else if (score >= 6.7) { levelLabel = '高敏波动'; levelColor = 'orange'; }
       else if (score >= 4.9) { levelLabel = '慢性消耗'; levelColor = 'amber'; }
 
       const modeDetail = dynamicModes[rhythmMode] || null;
-      const isAcuteType = (yrWaterFireDetonate || qProvokesDominant || yrAcuteFlag || qClash) && score >= 6.6 && rhythmMode !== 'wet_earth_fire_stagnation';
+      const isAcuteType = (yrWaterFireDetonate || Boolean(yrSolitaryMode) || qProvokesDominant || yrAcuteFlag || qClash) && score >= 6.7 && rhythmMode !== 'wet_earth_fire_stagnation';
       const natureText = modeDetail ? modeDetail.natureOverride : (isAcuteType ? '应激偏高 / 节奏波动偏快' : (score >= 4.9 ? '慢性积劳 / 运化缓耗' : '平稳修复 / 状态顺滑'));
 
-      const ratePill = (val) => val >= 8.2
+      const ratePill = (val) => val >= 8.3
         ? { text: '重点留白', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-200' }
-        : (val >= 6.6
+        : (val >= 6.7
           ? { text: '偏高敏感', cls: 'bg-orange-100 text-orange-700 dark:bg-orange-900/60 dark:text-orange-200' }
           : (val >= 4.9
             ? { text: '轻度劳累', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200' }
             : { text: '平稳常态', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200' }));
 
-      const sleepVal = score + (rhythmMode === 'water_fire_detonate' || rhythmMode === 'water_fire_provoke' || rhythmMode === 'fire_water_provoke' ? 0.65 : (qm.wx === '火' || isAcuteType ? 0.35 : -0.35));
-      const metabVal = score + (rhythmMode === 'wet_earth_fire_stagnation' || rhythmMode === 'earth_metal_dental_bone' || rhythmMode === 'dry_earth_water_block' ? 0.65 : (bazi.wxPct['土'] >= 28 || qm.wx === '土' || qm.q === 3 ? 0.30 : -0.25));
-      const seasonVal = score + (rhythmMode === 'water_fire_provoke' || rhythmMode === 'earth_metal_dental_bone' ? 0.50 : (qm.wx === '金' || qm.wx === '水' || qClash ? 0.30 : -0.30));
+      const sleepVal = score + yrMentalStress + (['water_fire_detonate', 'water_fire_provoke', 'fire_water_provoke', 'metal_chop_weak_wood', 'earth_dry_weak_water'].includes(rhythmMode) ? 0.55 : (qm.wx === '火' || isAcuteType ? 0.30 : -0.35));
+      const metabVal = score + yrDigestionStress + (['wet_earth_fire_stagnation', 'earth_metal_dental_bone', 'dry_earth_water_block', 'wood_over_weak_earth'].includes(rhythmMode) ? 0.60 : (rhythmMode === 'metal_chop_weak_wood' ? 0.40 : (bazi.wxPct['土'] >= 28 || qm.wx === '土' || qm.q === 3 ? 0.25 : -0.25)));
+      const seasonVal = score + (['water_fire_provoke', 'earth_metal_dental_bone', 'metal_chop_weak_wood', 'fire_melt_weak_metal', 'water_quench_weak_fire'].includes(rhythmMode) ? 0.50 : (qm.wx === '金' || qm.wx === '水' || qClash ? 0.28 : -0.30));
 
       const baseInfo = wxGuide[focusWx];
       const activeInfo = modeDetail || baseInfo;
@@ -2620,7 +3279,7 @@ function computeRecent3YearsRhythm(bazi) {
       const extraTag = Array.from(yrRhythmTags).find(t => !coveredTags.includes(t));
       const rhythmExtra = extraTag ? CLASH_RHYTHM_DB[extraTag] : '';
 
-      const hasAcuteTravelCue = /熬夜|赶路|剧烈|疲劳/.test(activeInfo.travel);
+      const hasAcuteTravelCue = /熬夜|赶路|剧烈|疲劳|放慢/.test(activeInfo.travel);
       const travelTip = isAcuteType
         ? (hasAcuteTravelCue
           ? `${activeInfo.travel}，同时切忌疲劳驾驶。`
@@ -2628,7 +3287,7 @@ function computeRecent3YearsRhythm(bazi) {
         : `${activeInfo.travel}；日常出行整体可控，重在保持作息平稳。`;
 
       let proactiveTip = activeInfo.care;
-      if (rhythmMode !== 'earth_metal_dental_bone' && rhythmMode !== 'water_fire_detonate' && qMetalActive && score >= 6.6) {
+      if (rhythmMode !== 'earth_metal_dental_bone' && rhythmMode !== 'water_fire_detonate' && qMetalActive && score >= 6.7) {
         proactiveTip = `${activeInfo.care} 若本季度原本计划安排规律拉伸理疗、日常洁牙或常规年度保养检查，主动做好前期规划非常顺应节律。`;
       }
 
@@ -2639,13 +3298,21 @@ function computeRecent3YearsRhythm(bazi) {
           tag: 'q_provoke',
           text: `${qm.season}冷热节律反激当年偏旺气场（${qm.wx}激旺${yrSuperStrongWx}·犯旺激怒）`
         });
-        qEventsList.sort((a, b) => b.prio - a.prio);
       }
+      if (isTransitionWindow) {
+        qEventsList.push({
+          prio: 85,
+          tag: 'dayun_transition',
+          text: `处于大运交脱换气窗口（${dy.pillar}大运衔接期），作息适应期波动略偏高`
+        });
+      }
+      qEventsList.sort((a, b) => b.prio - a.prio);
       const qEvents = qEventsList.map(ev => ev.text);
 
       points.push({
         idx: globalIdx,
         id: `${yr} ${qm.name}`,
+        rangeLabel: qm.rangeLabel,
         year: yr,
         age,
         dyPillar: dy.pillar,
@@ -2665,7 +3332,7 @@ function computeRecent3YearsRhythm(bazi) {
         travelTip,
         careTip: activeInfo.care,
         proactiveTip,
-        hasActiveCare: qMetalActive && score >= 6.6,
+        hasActiveCare: qMetalActive && score >= 6.7,
         pills: [
           { name: '睡眠与精神', ...ratePill(sleepVal) },
           { name: '饮食与运化', ...ratePill(metabVal) },
@@ -2696,36 +3363,41 @@ function runCalculation() {
   const hVal = document.getElementById('inputHour').value;
   const miVal = document.getElementById('inputMinute').value;
   const cityVal = document.getElementById('inputCity').value;
+  const unknownTime = APP_STATE.unknownTime;
 
   if (!yVal) { showFormError('请选择出生年份'); document.getElementById('inputYear').focus(); return; }
   if (!mVal) { showFormError('请选择出生月份'); document.getElementById('inputMonth').focus(); return; }
   if (!dVal) { showFormError('请选择出生日期'); document.getElementById('inputDay').focus(); return; }
-  if (hVal === '') { showFormError('请选择出生小时（00–23）'); document.getElementById('inputHour').focus(); return; }
-  if (miVal === '') { showFormError('请选择出生分钟（00–59）'); document.getElementById('inputMinute').focus(); return; }
+  if (!unknownTime && hVal === '') { showFormError('请选择出生小时，或勾选「记不清具体的出生时辰」'); document.getElementById('inputHour').focus(); return; }
+  if (!unknownTime && miVal === '') { showFormError('请选择出生分钟，或勾选「记不清具体的出生时辰」'); document.getElementById('inputMinute').focus(); return; }
+
   if (!cityVal) {
     const typed = document.getElementById('inputCitySearch').value.trim().toLowerCase().replace(/[\s·省市县区]/g, '');
     const exactHit = typed ? ALL_CITIES.find(c => c.name.toLowerCase() === typed || c.display.toLowerCase().replace(/[\s·]/g, '') === typed) : null;
     if (exactHit) {
       selectCity(exactHit.id);
     } else {
-      showFormError('请从下拉列表中选择出生城市，或点击「手动输经度」填写东经度');
+      showFormError('请从下拉列表中选择出生城市，或点击「海外 / 手动输经度」填写坐标');
       document.getElementById('inputCitySearch').focus();
       return;
     }
   }
 
   const finalCityVal = document.getElementById('inputCity').value;
-  let lng, cityName;
+  let lng = 120.0, tz = 8, cityName = '';
   if (finalCityVal === '__custom__') {
     lng = parseFloat(document.getElementById('inputLongitude').value.trim());
-    if (isNaN(lng) || lng < 73 || lng > 135) {
-      showFormError('请输入中国范围内的有效东经度（73.00° – 135.00°）');
+    tz = parseInt(document.getElementById('inputTimezone').value, 10);
+    if (isNaN(lng) || lng < -180 || lng > 180) {
+      showFormError('请输入有效的经度数值（-180° 至 180°，东经为正、西经为负）');
       document.getElementById('inputLongitude').focus();
       return;
     }
-    cityName = `自定义经度 (${lng.toFixed(2)}°E)`;
+    const dir = lng >= 0 ? 'E' : 'W';
+    cityName = `自定义坐标 (${Math.abs(lng).toFixed(2)}°${dir}, UTC${tz >= 0 ? '+' : ''}${tz})`;
   } else {
     lng = CITY_MAP[finalCityVal].lng;
+    tz = CITY_MAP[finalCityVal].tz;
     cityName = CITY_MAP[finalCityVal].display;
   }
 
@@ -2737,7 +3409,8 @@ function runCalculation() {
 
   try {
     const y = parseInt(yVal, 10), m = parseInt(mVal, 10), d = parseInt(dVal, 10);
-    const h = parseInt(hVal, 10), mi = parseInt(miVal, 10);
+    const h = unknownTime ? 12 : parseInt(hVal, 10);
+    const mi = unknownTime ? 0 : parseInt(miVal, 10);
     const ziRule = document.querySelector('input[name="ziRule"]:checked').value;
 
     let rawSolarParts = { y, m, d, h, mi, s: 0 };
@@ -2753,21 +3426,21 @@ function runCalculation() {
       rawSolarParts = { y: sol.getYear(), m: sol.getMonth(), d: sol.getDay(), h, mi, s: 0 };
     }
 
-    const dstHit = checkChinaDST(rawSolarParts.y, rawSolarParts.m, rawSolarParts.d, rawSolarParts.h, rawSolarParts.mi);
+    const dstHit = (!unknownTime && tz === 8) ? checkChinaDST(rawSolarParts.y, rawSolarParts.m, rawSolarParts.d, rawSolarParts.h, rawSolarParts.mi) : null;
     const applyDst = Boolean(dstHit && document.getElementById('inputApplyDst').checked);
-    let stdMs = makeBjtUtcMs(rawSolarParts.y, rawSolarParts.m, rawSolarParts.d, rawSolarParts.h, rawSolarParts.mi, 0);
-    if (applyDst) stdMs -= 3600 * 1000;
-    const stdParts = msToParts(stdMs);
+    let localStdMs = makeBjtUtcMs(rawSolarParts.y, rawSolarParts.m, rawSolarParts.d, rawSolarParts.h, rawSolarParts.mi, 0);
+    if (applyDst) localStdMs -= 3600 * 1000;
+    const localStdParts = msToParts(localStdMs);
 
-    const tstInfo = calcTrueSolarTime(stdParts, lng);
+    const tstInfo = calcTrueSolarTime(localStdParts, lng, tz);
     const lunObj = Solar.fromYmdHms(tstInfo.tstParts.y, tstInfo.tstParts.m, tstInfo.tstParts.d, tstInfo.tstParts.h, tstInfo.tstParts.mi, 0).getLunar();
-    const hourZhiStr = BRANCHES[Math.floor((tstInfo.tstParts.h + 1) / 2) % 12];
-    const lunarStr = `${lunObj.getYearInGanZhi()}年 ${lunObj.getMonth() < 0 ? '闰' : ''}${lunObj.getMonthInChinese()}月${lunObj.getDayInChinese()} ${hourZhiStr}时`;
+    const hourZhiStr = unknownTime ? '（时辰未详）' : (BRANCHES[Math.floor((tstInfo.tstParts.h + 1) / 2) % 12] + '时');
+    const lunarStr = `${lunObj.getYearInGanZhi()}年 ${lunObj.getMonth() < 0 ? '闰' : ''}${lunObj.getMonthInChinese()}月${lunObj.getDayInChinese()} ${hourZhiStr}`;
 
-    const bazi = computeBaZiEngine(stdParts, tstInfo.tstParts, ziRule, APP_STATE.gender);
+    const bazi = computeBaZiEngine(tstInfo.bjtParts, tstInfo.tstParts, ziRule, APP_STATE.gender, unknownTime);
     const rhythm = computeRecent3YearsRhythm(bazi);
 
-    APP_STATE.lastResult = { stdParts, applyDst, tstInfo, lng, cityName, lunarStr, ziRule, bazi, rhythm };
+    APP_STATE.lastResult = { stdParts: tstInfo.bjtParts, applyDst, unknownTime, tstInfo, lng, tz, cityName, lunarStr, ziRule, bazi, rhythm };
     APP_STATE.selectedRhythmIdx = rhythm.peakPoint.idx;
 
     document.getElementById('exportContainer').classList.remove('hidden');
@@ -2789,19 +3462,28 @@ function runCalculation() {
 
 /* -------------------- 渲染模块一：四柱、六十甲子画像与核心分析 -------------------- */
 function renderBaZiModule(res) {
-  const { stdParts, applyDst, tstInfo, lng, cityName, lunarStr, bazi } = res;
+  const { stdParts, applyDst, unknownTime, tstInfo, lng, cityName, lunarStr, bazi } = res;
   const gLabel = APP_STATE.gender === 'male' ? '乾造（男）' : '坤造（女）';
-  document.getElementById('baziMetaBadge').textContent = `${gLabel} · ${bazi.portrait.dayPillarKey}日柱 · 属${bazi.zodiac} · ${bazi.gejuName}`;
+  document.getElementById('baziMetaBadge').textContent = `${gLabel} · ${bazi.portrait.dayPillarKey}日柱 · 属${bazi.zodiac} · ${bazi.gejuName}${unknownTime ? ' · 三柱模式' : ''}`;
+  const expMeta = document.getElementById('exportHeaderMeta');
+  if (expMeta) {
+    expMeta.textContent = `${gLabel} · ${bazi.pillars.map(p => p.gan + p.zhi).join(' ')} · 评估日期 ${new Date().toISOString().slice(0, 10)}`;
+  }
 
   const fmtS = (n) => (n >= 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
+  const lngDir = lng >= 0 ? 'E' : 'W';
+  const topTimeHtml = unknownTime
+    ? `<div><strong class="text-stone-900 dark:text-stone-100">推演模式：</strong><span class="text-plum-700 dark:text-plum-300 font-semibold">基础三柱模式（时辰未详）</span> · 侧重先天底色、大运走向与近三年宏观节律</div>`
+    : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+         <div><strong class="text-stone-900 dark:text-stone-100">标准北京时间：</strong>${fmtParts(stdParts)}${applyDst ? ' <span class="text-amber-700 dark:text-amber-300 font-medium">(已扣减夏令时1小时)</span>' : ''}</div>
+         <div><strong class="text-stone-900 dark:text-stone-100">计算真太阳时：</strong><span class="text-plum-700 dark:text-plum-300 font-semibold">${fmtParts(tstInfo.tstParts)}</span></div>
+       </div>`;
+
   document.getElementById('timeVerifyBar').innerHTML = `
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-      <div><strong class="text-stone-900 dark:text-stone-100">标准北京时间：</strong>${fmtParts(stdParts)}${applyDst ? ' <span class="text-amber-700 dark:text-amber-300 font-medium">(已扣减夏令时1小时)</span>' : ''}</div>
-      <div><strong class="text-stone-900 dark:text-stone-100">计算真太阳时：</strong><span class="text-plum-700 dark:text-plum-300 font-semibold">${fmtParts(tstInfo.tstParts)}</span></div>
-    </div>
+    ${topTimeHtml}
     <div class="text-xs text-stone-500 dark:text-stone-400 flex flex-wrap gap-x-4 gap-y-1 pt-1 border-t border-warmborder/70 dark:border-warmborder-dark">
-      <span>出生地：${cityName}（${lng.toFixed(2)}°E）</span>
-      <span>经度差 ${fmtS(tstInfo.lngOffsetMin)}分 · 均时差 ${fmtS(tstInfo.eotMin)}分（合计 ${fmtS(tstInfo.totalOffsetMin)}分）</span>
+      <span>出生地：${cityName}（${Math.abs(lng).toFixed(2)}°${lngDir}）</span>
+      ${unknownTime ? '' : `<span>经度差 ${fmtS(tstInfo.lngOffsetMin)}分 · 均时差 ${fmtS(tstInfo.eotMin)}分（合计 ${fmtS(tstInfo.totalOffsetMin)}分）</span>`}
       <span>对应农历：${lunarStr}</span>
       <span>生肖：<strong>${bazi.zodiac}</strong></span>
     </div>
@@ -2818,8 +3500,10 @@ function renderBaZiModule(res) {
     warnBox.classList.add('hidden');
   }
 
-  // 四柱卡片
-  document.getElementById('fourPillarsGrid').innerHTML = bazi.pillars.map(p => {
+  // 四柱（或三柱）卡片
+  const fpGrid = document.getElementById('fourPillarsGrid');
+  fpGrid.className = unknownTime ? 'grid grid-cols-3 gap-2.5 sm:gap-3 mb-4' : 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4';
+  fpGrid.innerHTML = bazi.pillars.map(p => {
     const cls = p.isDay
       ? 'border-2 border-plum-600 dark:border-plum-400 bg-plum-50/55 dark:bg-plum-950/35 shadow-sm'
       : 'border border-warmborder dark:border-warmborder-dark bg-ivory/55 dark:bg-stone-800/40';
@@ -2843,7 +3527,7 @@ function renderBaZiModule(res) {
           <div class="text-xs font-medium ${p.isDay ? 'text-plum-700 dark:text-plum-300' : 'text-stone-600 dark:text-stone-300'} mb-1">${p.tenGod}</div>
           <div class="font-serif text-3xl font-bold leading-tight ${WX_COLOR_CLASS[p.ganWx]}">${p.gan}</div>
           <div class="font-serif text-3xl font-bold leading-tight mt-0.5 ${WX_COLOR_CLASS[p.zhiWx]}">${p.zhi}</div>
-          <div class="mt-2 inline-block px-2 py-0.5 rounded-md bg-stone-200/65 dark:bg-stone-700/60 text-[11px] text-stone-600 dark:text-stone-300">地势 ${p.changSheng}</div>
+          <div class="mt-2 inline-block px-2.5 py-1 rounded-md leading-none bg-stone-200/65 dark:bg-stone-700/60 text-[11px] text-stone-600 dark:text-stone-300">地势 ${p.changSheng}</div>
           <div class="mt-2.5 pt-2 border-t border-warmborder/70 dark:border-warmborder-dark space-y-0.5">${hiddenHtml}</div>
         </div>
         <div class="mt-2.5 pt-2 border-t border-warmborder/70 dark:border-warmborder-dark">
@@ -2858,7 +3542,7 @@ function renderBaZiModule(res) {
   const auxHtml = bazi.auxPalaces.map(a =>
     `<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-card-dark border ${a.status.active ? 'border-gold-500/70' : 'border-warmborder dark:border-warmborder-dark'}">
       <span class="text-xs font-semibold text-gold-600 dark:text-gold-400">${a.name}</span>
-      <span class="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">${a.gan}${a.zhi}</span>
+      <span class="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">${a.gan}${a.zhi}${a.isKongWang ? '<span class="ml-1 px-1 py-0.5 rounded bg-stone-200/80 dark:bg-stone-700 text-stone-600 dark:text-stone-300 text-[10px] leading-none font-sans">空</span>' : ''}</span>
       <span class="text-[11px] text-stone-400">${a.naYin}</span>
       <span class="text-[10px] px-1.5 py-0.5 rounded-md ${a.status.active ? 'bg-gold-100 dark:bg-gold-600/30 text-gold-600 dark:text-gold-400 font-medium' : 'bg-stone-100 dark:bg-stone-800 text-stone-400'}">${a.status.label}</span>
     </div>`
@@ -2897,7 +3581,7 @@ function renderBaZiModule(res) {
 
     <div class="pt-3.5 border-t border-gold-400/25 dark:border-plum-700/40">
       <div class="flex flex-wrap gap-2 mb-3.5">
-        ${pt.keywords.map(kw => `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/95 dark:bg-plum-900/70 text-plum-700 dark:text-plum-100 border border-plum-200/90 dark:border-plum-600/70 shadow-sm">${kw}</span>`).join('')}
+        ${pt.keywords.map(kw => `<span class="inline-block px-3 py-1.5 rounded-full leading-none text-xs font-semibold bg-white/95 dark:bg-plum-900/70 text-plum-700 dark:text-plum-100 border border-plum-200/90 dark:border-plum-600/70 shadow-sm">${kw}</span>`).join('')}
       </div>
       <div class="grid grid-cols-1 gap-2.5">
         <div class="p-3.5 rounded-xl bg-white/85 dark:bg-card-dark/80 border border-warmborder/80 dark:border-warmborder-dark">
@@ -2931,12 +3615,12 @@ function renderBaZiModule(res) {
     `;
   }).join('');
 
-  const primaryTags = bazi.primaryUseful.map(w => `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-plum-600 text-white">${w}</span>`).join(' ');
+  const primaryTags = bazi.primaryUseful.map(w => `<span class="inline-block px-2 py-1 rounded-md leading-none text-xs font-semibold bg-plum-600 text-white">${w}</span>`).join(' ');
   const bufferTags = bazi.bufferUseful.length
-    ? `<span class="text-stone-400 mx-1">/</span><span class="text-xs text-stone-500 dark:text-stone-400">辅助缓压：</span>` + bazi.bufferUseful.map(w => `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-gold-100 dark:bg-gold-600/30 text-gold-600 dark:text-gold-400">${w}</span>`).join(' ')
+    ? `<span class="text-stone-400 mx-1">/</span><span class="text-xs text-stone-500 dark:text-stone-400">辅助缓压：</span>` + bazi.bufferUseful.map(w => `<span class="inline-block px-2 py-1 rounded-md leading-none text-xs font-medium bg-gold-100 dark:bg-gold-600/30 text-gold-600 dark:text-gold-400">${w}</span>`).join(' ')
     : '';
   const avoidTags = bazi.avoidElements.length
-    ? `<span class="text-stone-300 dark:text-stone-600 mx-1.5">|</span><span class="text-xs text-stone-500 dark:text-stone-400">慎叠方向：</span>` + bazi.avoidElements.map(w => `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200">${w}</span>`).join(' ')
+    ? `<span class="text-stone-300 dark:text-stone-600 mx-1.5">|</span><span class="text-xs text-stone-500 dark:text-stone-400">慎叠方向：</span>` + bazi.avoidElements.map(w => `<span class="inline-block px-2 py-1 rounded-md leading-none text-xs font-medium bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200">${w}</span>`).join(' ')
     : '';
   const usefulLifestyleMap = {
     '水': '日常重在补水润燥、保持清凉舒缓作息，减少熬夜内耗',
@@ -2950,7 +3634,7 @@ function renderBaZiModule(res) {
       <span class="text-xs text-stone-500 dark:text-stone-400">喜调和方向：</span>${primaryTags}${bufferTags}${avoidTags}
     </div>
     <div class="w-full text-xs text-stone-600 dark:text-stone-300 pt-1.5 mt-0.5 border-t border-warmborder/60 dark:border-warmborder-dark/70">
-      <span class="text-plum-700 dark:text-plum-300 font-medium">起居白话参考：</span>${usefulLifestyleMap[bazi.primaryUseful[0]] || '顺应四季冷暖、保持规律作息即可稳住好状态'}。
+      <span class="text-plum-700 dark:text-plum-300 font-medium">起居白话参考：</span>${(bazi.primaryUseful.includes('金') && bazi.primaryUseful.includes('水')) ? '日常重在清润降燥、规律补水与早睡收敛，减少熬夜上火和情绪急躁' : (usefulLifestyleMap[bazi.primaryUseful[0]] || '顺应四季冷暖、保持规律作息即可稳住好状态')}。
     </div>
   `;
 
@@ -2969,8 +3653,8 @@ function renderBaZiModule(res) {
     </div>
     <div class="p-4 rounded-2xl bg-ivory/70 dark:bg-stone-800/45 border border-warmborder dark:border-warmborder-dark">
       <div class="text-xs font-bold text-plum-700 dark:text-plum-300 mb-1.5">③ 通关与原局核心矛盾</div>
-      <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
-        ${bazi.natalIssues.map(item => `<li>${item}</li>`).join('')}
+      <ul class="space-y-1.5 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
+        ${bazi.natalIssues.map(item => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-plum-600 dark:bg-plum-400 shrink-0 mt-[8px]"></span><span class="flex-1">${item}</span></li>`).join('')}
       </ul>
     </div>
     <div class="p-4 rounded-2xl bg-ivory/70 dark:bg-stone-800/45 border border-warmborder dark:border-warmborder-dark">
@@ -2981,14 +3665,14 @@ function renderBaZiModule(res) {
 
   // 十年大运与流年节奏
   const dy = bazi.dayun;
-  const curYear = new Date().getFullYear();
+  const curBaziYear = bazi.curBaziYear;
   document.getElementById('dayunStartInfo').textContent =
     `${dy.isForward ? '顺行' : '逆行'}（距${dy.targetJieName}）· ${dy.startYears}岁${dy.startMonths}个月${dy.startDays}天起运（${dy.firstDayunYear}年${dy.firstDayunMonth}月${dy.firstDayunDay}日交运）`;
 
   document.getElementById('dayunAccordion').innerHTML = dy.list.map((d, idx) => {
-    const isCurrent = curYear >= d.startYear && curYear <= d.endYear;
+    const isCurrent = !bazi.notEnteredFirst && idx === bazi.activeDayunIdx;
     const yearsHtml = d.years.map(y => {
-      const isNow = y.year === curYear;
+      const isNow = y.year === curBaziYear;
       return `
         <div class="p-2 rounded-xl text-center border ${isNow ? 'bg-plum-600 text-white border-plum-600 shadow-sm' : 'bg-white dark:bg-stone-800 border-warmborder/80 dark:border-warmborder-dark'}">
           <div class="text-[10px] ${isNow ? 'text-plum-100' : 'text-stone-400'}">${y.year} · ${y.age}岁</div>
@@ -2999,6 +3683,9 @@ function renderBaZiModule(res) {
     }).join('');
 
     const interactNotes = [];
+    if (d.decCtx) {
+      interactNotes.push(`<strong>本运能量重估：</strong>${d.decCtx.decTier} · 喜调和「${d.decCtx.decUseful.join('、')}」${d.decCtx.decBuffer.length ? '（辅 ' + d.decCtx.decBuffer.join('、') + '）' : ''}${d.decCtx.decAvoid.length ? ' · 慎叠「' + d.decCtx.decAvoid.join('、') + '」' : ''}。`);
+    }
     if (d.acuteEvents.length) interactNotes.push(`<strong>动态冲刑（偏急性波动）：</strong>${d.acuteEvents.join('；')}。`);
     if (d.chronicEvents.length) interactNotes.push(`<strong>节奏磨合（偏慢性消耗）：</strong>${d.chronicEvents.join('；')}。`);
     if (!d.acuteEvents.length && !d.chronicEvents.length) interactNotes.push(`<strong>与原局作用：</strong>未触发剧烈冲刑，整体以平稳渗透、循序渐进为主。`);
@@ -3056,26 +3743,26 @@ function renderBaZiModule(res) {
       </div>
       <div class="grid grid-cols-1 gap-2.5">
         <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/60">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-1.5">
-            <span class="w-5 h-5 rounded-md bg-emerald-600 text-white text-[11px] inline-flex items-center justify-center">优</span>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-2">
+            <span class="w-5 h-5 rounded-md bg-emerald-600 text-white text-[11px] leading-none inline-flex items-center justify-center shrink-0">优</span>
             <span>先天精力优势</span>
           </div>
-          <ul class="space-y-1 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed list-disc pl-4">
-            ${nw.strengths.map(s => `<li>${s}</li>`).join('')}
+          <ul class="space-y-1.5 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
+            ${nw.strengths.map(s => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0 mt-[8px]"></span><span class="flex-1">${s}</span></li>`).join('')}
           </ul>
         </div>
         <div class="p-3.5 rounded-xl bg-rose-50/55 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-800/60">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-300 mb-1.5">
-            <span class="w-5 h-5 rounded-md bg-rose-600 text-white text-[11px] inline-flex items-center justify-center">敏</span>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-300 mb-2">
+            <span class="w-5 h-5 rounded-md bg-rose-600 text-white text-[11px] leading-none inline-flex items-center justify-center shrink-0">敏</span>
             <span>先天易耗与敏感方向</span>
           </div>
-          <ul class="space-y-1 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed list-disc pl-4">
-            ${nw.vulns.map(v => `<li>${v}</li>`).join('')}
+          <ul class="space-y-1.5 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
+            ${nw.vulns.map(v => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400 shrink-0 mt-[8px]"></span><span class="flex-1">${v}</span></li>`).join('')}
           </ul>
         </div>
         <div class="p-3.5 rounded-xl bg-gold-50/75 dark:bg-plum-950/30 border border-gold-400/45 dark:border-plum-700/60">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-plum-800 dark:text-plum-200 mb-1.5">
-            <span class="w-5 h-5 rounded-md bg-plum-600 text-white text-[11px] inline-flex items-center justify-center">养</span>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-plum-800 dark:text-plum-200 mb-2">
+            <span class="w-5 h-5 rounded-md bg-plum-600 text-white text-[11px] leading-none inline-flex items-center justify-center shrink-0">养</span>
             <span>长期起居养护总纲</span>
           </div>
           <div class="space-y-1 text-xs sm:text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
@@ -3185,7 +3872,7 @@ function renderRhythmChart(rhythm) {
     const isPeak = c.i === peakIdx;
     const dotColor = c.p.score >= 8.3 ? '#E11D48' : (c.p.score >= 6.7 ? '#EA580C' : (c.p.score >= 4.9 ? '#D97706' : '#10B981'));
     return `
-      <g class="cursor-pointer" onclick="selectRhythmQuarter(${c.i})" onmouseenter="selectRhythmQuarter(${c.i})">
+      <g class="cursor-pointer" onclick="selectRhythmQuarter(${c.i})">
         <circle cx="${c.x}" cy="${c.y}" r="18" fill="transparent" />
         ${isPeak ? `<circle cx="${c.x}" cy="${c.y}" r="12" fill="#E11D48" fill-opacity="0.16" />` : ''}
         ${isSel ? `<circle cx="${c.x}" cy="${c.y}" r="10.5" fill="none" stroke="${isDark ? '#E8E2F5' : '#44366E'}" stroke-width="2" />` : ''}
@@ -3243,8 +3930,8 @@ function selectRhythmQuarter(idx) {
   document.getElementById('rhythmQuarterDetail').innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-warmborder/80 dark:border-warmborder-dark">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-serif text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">${p.id}（${p.yearGZ}年 · ${p.age}岁 · ${p.season}${p.seasonWx}）</span>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeMap[p.levelColor]}">${p.levelLabel}</span>
+        <span class="font-serif text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">${p.id}（${p.rangeLabel} · ${p.yearGZ}年 · ${p.age}岁）</span>
+        <span class="inline-block px-3 py-1 rounded-full leading-none text-xs font-medium ${badgeMap[p.levelColor]}">${p.levelLabel}</span>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-sm font-bold text-plum-700 dark:text-plum-300">精力负荷指数：${p.score.toFixed(1)} / 10</span>
@@ -3263,7 +3950,7 @@ function selectRhythmQuarter(idx) {
       ${p.pills.map(pl => `
         <div class="px-3 py-2 rounded-xl bg-white/90 dark:bg-card-dark border border-warmborder/80 dark:border-warmborder-dark flex items-center justify-between text-xs">
           <span class="text-stone-600 dark:text-stone-300">${pl.name}</span>
-          <span class="px-2 py-0.5 rounded-md font-medium ${pl.cls}">${pl.text}</span>
+          <span class="inline-block px-2.5 py-1 rounded-md leading-none font-medium ${pl.cls}">${pl.text}</span>
         </div>
       `).join('')}
     </div>
@@ -3313,6 +4000,112 @@ function toggleRhythmTable() {
  * 八、通用工具：一键保存长图、复制综合分析简报、清空重置
  * ============================================================================ */
 
+let _lastExportBlob = null;
+let _lastExportUrl = null;
+let _lastExportFilename = 'Vikivi_Manase_四柱综合分析.png';
+
+function isAppleTouchOrMobile() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobile = isIOS || /Android|Mobile|MicroMessenger|QQBrowser/i.test(ua);
+  const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+  return { isIOS, isMobile, isSafari };
+}
+
+function openImagePreviewModal(imgUrl, filename, blob) {
+  const modal = document.getElementById('imagePreviewModal');
+  const imgEl = document.getElementById('previewLongImg');
+  const dlLink = document.getElementById('modalDownloadLink');
+  const shareBtn = document.getElementById('modalShareBtn');
+  const hintEl = document.getElementById('previewHintText');
+  const { isIOS, isMobile } = isAppleTouchOrMobile();
+
+  imgEl.src = imgUrl;
+  dlLink.href = imgUrl;
+  dlLink.download = filename;
+
+  let canNativeShareFile = false;
+  if (blob && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+    try {
+      const testFile = new File([blob], filename, { type: 'image/png' });
+      canNativeShareFile = navigator.canShare({ files: [testFile] });
+    } catch (e) {
+      canNativeShareFile = false;
+    }
+  }
+  shareBtn.classList.toggle('hidden', !canNativeShareFile);
+
+  if (isIOS) {
+    hintEl.textContent = canNativeShareFile
+      ? '点击「存相册 / 分享」可直接存到照片，或长按下方图片存储'
+      : '长按下方图片即可选择「存储到照片」，或点击「下载图片」保存到文件';
+  } else if (isMobile) {
+    hintEl.textContent = '长按下方图片即可保存到相册，或点击「下载图片」';
+  } else {
+    hintEl.textContent = '如浏览器未自动开始下载，可点击「下载图片」或右键另存下方长图';
+  }
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeImagePreviewModal() {
+  const modal = document.getElementById('imagePreviewModal');
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function shareGeneratedImage() {
+  if (!_lastExportBlob) {
+    showToast('请重新生成长图后再试');
+    return;
+  }
+  try {
+    const file = new File([_lastExportBlob], _lastExportFilename, { type: 'image/png' });
+    await navigator.share({
+      files: [file],
+      title: 'Vikivi Manase · 四柱排盘与综合节律分析'
+    });
+    showToast('已调用系统保存 / 分享面板');
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      showToast('请长按预览图片选择「存储到照片」');
+    }
+  }
+}
+
+function rasterizeSvgToPng(svgEl, targetW = 860, targetH = 286) {
+  return new Promise((resolve) => {
+    try {
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', String(targetW));
+      clone.setAttribute('height', String(targetH));
+      const xml = new XMLSerializer().serializeToString(clone);
+      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          const dpr = 2;
+          c.width = targetW * dpr;
+          c.height = targetH * dpr;
+          const ctx = c.getContext('2d');
+          ctx.scale(dpr, dpr);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          resolve(c.toDataURL('image/png'));
+        } catch (e) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = svgUrl;
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
 async function exportLongImage() {
   const btn = document.getElementById('saveImgBtn');
   const container = document.getElementById('exportContainer');
@@ -3321,38 +4114,147 @@ async function exportLongImage() {
     return;
   }
   if (typeof html2canvas === 'undefined') {
-    showToast('长图组件离线，已为您打开打印 / 另存 PDF 窗口');
+    showToast('长图组件暂未就绪，已为您打开打印 / 另存 PDF 窗口');
     window.print();
     return;
   }
 
   const origText = btn ? btn.textContent : '一键保存长图';
-  if (btn) { btn.textContent = '正在生成高清长图...'; btn.disabled = true; }
-  showToast('正在生成高清分析长图...');
+  if (btn) { btn.textContent = '正在生成高清长图，请稍候...'; btn.disabled = true; }
+  showToast('正在生成完整综合分析长图...');
 
-  const noPrintEls = container.querySelectorAll('.no-print');
+  let baselineFixStyle = null;
   try {
-    noPrintEls.forEach(el => el.style.display = 'none');
-    const isDark = document.documentElement.classList.contains('dark');
-    const canvas = await html2canvas(container, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: isDark ? '#15131A' : '#F6F3EE',
-      windowWidth: Math.max(container.scrollWidth, 860)
-    });
-    noPrintEls.forEach(el => el.style.display = '');
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (e) {}
+    }
 
-    const link = document.createElement('a');
-    link.download = `Vikivi_Manase_四柱综合分析_${new Date().toISOString().slice(0, 10)}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('高清长图已生成并开始下载');
+    // 1. 预光栅化近三年 SVG 曲线为高清位图，彻底防止手机端裁切及 Safari SVG 渐变空白
+    let chartPngData = null;
+    const svgEl = document.querySelector('#rhythmChartWrapper svg');
+    if (svgEl) {
+      chartPngData = await rasterizeSvgToPng(svgEl, 860, 286);
+    }
+
+    // 2. 修复 Tailwind CSS Preflight `img { display: block }` 导致的 html2canvas 字体基线下沉
+    baselineFixStyle = document.createElement('style');
+    baselineFixStyle.id = 'h2cBaselineFix';
+    baselineFixStyle.textContent = 'img { display: inline-block !important; }';
+    document.head.appendChild(baselineFixStyle);
+
+    const isDark = document.documentElement.classList.contains('dark');
+    const bgHex = isDark ? '#15131A' : '#F6F3EE';
+
+    const exportW = Math.min(Math.max(Math.round(container.offsetWidth), 780), 860);
+    const estH = Math.max(Math.round(container.scrollHeight), 800) + 140;
+    const maxSafeArea = 11500000;
+    const maxSafeHeight = 7600;
+    let safeScale = 2;
+    if (exportW * safeScale * estH * safeScale > maxSafeArea) {
+      safeScale = Math.sqrt(maxSafeArea / (exportW * estH));
+    }
+    if (estH * safeScale > maxSafeHeight) {
+      safeScale = Math.min(safeScale, maxSafeHeight / estH);
+    }
+    safeScale = Math.max(1, Math.min(2, Number(safeScale.toFixed(2))));
+
+    const canvas = await html2canvas(container, {
+      scale: safeScale,
+      useCORS: true,
+      allowTaint: false,
+      logging: false,
+      backgroundColor: bgHex,
+      scrollX: 0,
+      scrollY: -window.scrollY,
+      windowWidth: exportW + 40,
+      onclone: (clonedDoc) => {
+        const clonedFix = clonedDoc.createElement('style');
+        clonedFix.textContent = 'img { display: inline-block !important; }';
+        clonedDoc.head.appendChild(clonedFix);
+
+        const clonedBox = clonedDoc.getElementById('exportContainer');
+        if (clonedBox) {
+          clonedBox.style.width = exportW + 'px';
+          clonedBox.style.maxWidth = exportW + 'px';
+          clonedBox.style.margin = '0 auto';
+          clonedBox.style.padding = '24px 20px';
+          clonedBox.style.backgroundColor = bgHex;
+
+          const banner = clonedDoc.getElementById('exportHeaderBanner');
+          if (banner) {
+            banner.classList.remove('hidden');
+            banner.style.display = 'block';
+          }
+
+          clonedBox.querySelectorAll('.no-print, .no-capture').forEach(el => {
+            el.style.display = 'none';
+          });
+
+          const chartWrap = clonedDoc.getElementById('rhythmChartWrapper');
+          if (chartWrap) {
+            chartWrap.style.minWidth = '0';
+            chartWrap.style.width = '100%';
+            if (chartWrap.parentElement) chartWrap.parentElement.style.overflow = 'visible';
+            if (chartPngData) {
+              chartWrap.innerHTML = `<img src="${chartPngData}" style="display:block !important;width:100%;height:auto;" />`;
+            }
+          }
+
+          const tableWrap = clonedDoc.getElementById('rhythmTableContainer');
+          if (tableWrap) {
+            tableWrap.style.overflow = 'visible';
+            const tbl = tableWrap.querySelector('table');
+            if (tbl) tbl.style.minWidth = '0';
+          }
+        }
+      }
+    });
+
+    const filename = `Vikivi_Manase_四柱综合分析_${new Date().toISOString().slice(0, 10)}.png`;
+    const blob = await new Promise((resolve) => {
+      if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/png');
+      else resolve(null);
+    });
+
+    if (_lastExportUrl && _lastExportUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(_lastExportUrl); } catch (e) {}
+    }
+
+    let imgUrl = '';
+    if (blob) {
+      _lastExportBlob = blob;
+      imgUrl = URL.createObjectURL(blob);
+    } else {
+      _lastExportBlob = null;
+      imgUrl = canvas.toDataURL('image/png');
+    }
+    _lastExportUrl = imgUrl;
+    _lastExportFilename = filename;
+
+    const { isMobile, isSafari } = isAppleTouchOrMobile();
+    if (isMobile || isSafari) {
+      openImagePreviewModal(imgUrl, filename, blob);
+      showToast('长图已生成，请保存或长按存入相册');
+    } else {
+      const link = document.createElement('a');
+      link.href = imgUrl;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+      }, 200);
+      showToast('高清长图已开始下载');
+    }
   } catch (err) {
-    console.error(err);
-    noPrintEls.forEach(el => el.style.display = '');
-    showToast('导出受限，已为您切换为打印 / 另存 PDF 模式');
+    console.error('exportLongImage error:', err);
+    showToast('当前浏览器限制自动导出，已为您打开打印 / 另存 PDF 窗口');
     window.print();
   } finally {
+    if (baselineFixStyle && baselineFixStyle.parentNode) {
+      baselineFixStyle.parentNode.removeChild(baselineFixStyle);
+    }
     if (btn) { btn.textContent = origText; btn.disabled = false; }
   }
 }
@@ -3362,21 +4264,20 @@ function copyBriefReport() {
     showToast('请先完成排盘');
     return;
   }
-  const { stdParts, tstInfo, cityName, lunarStr, bazi, rhythm } = APP_STATE.lastResult;
+  const { stdParts, unknownTime, tstInfo, cityName, lunarStr, bazi, rhythm } = APP_STATE.lastResult;
   const gStr = APP_STATE.gender === 'male' ? '男（乾造）' : '女（坤造）';
   const fourStr = bazi.pillars.map(p => p.gan + p.zhi).join('  ');
-  const auxStr = bazi.auxPalaces.map(a => `${a.name}${a.gan}${a.zhi}`).join(' · ');
+  const auxStr = bazi.auxPalaces.map(a => `${a.name}${a.gan}${a.zhi}${a.isKongWang ? '(空)' : ''}`).join(' · ');
   const wxStr = WX_ORDER.map(w => `${w}${bazi.wxPct[w]}%`).join(' · ');
   const peaksStr = rhythm.topPeaks.map(p => `${p.id}(${p.score.toFixed(1)}分·${p.levelLabel})`).join('、');
 
   const brief = [
-    `【Vikivi Manase 四柱排盘与综合节律分析 · 简报】`,
-    `性别：${gStr} · 属${bazi.zodiac}`,
-    `标准北京时间：${fmtParts(stdParts)}`,
-    `计算真太阳时：${fmtParts(tstInfo.tstParts)}（${cityName}）`,
+    `【Vikivi Manase 四柱排盘与综合节律分析 v2.0 · 简报】`,
+    `性别：${gStr} · 属${bazi.zodiac}${unknownTime ? '（三柱模式）' : ''}`,
+    unknownTime ? `出生地校准：${cityName}（时辰未详）` : `标准北京时间：${fmtParts(stdParts)}\n计算真太阳时：${fmtParts(tstInfo.tstParts)}（${cityName}）`,
     `对应农历：${lunarStr}`,
     `────────────────`,
-    `【四柱命盘】${fourStr}`,
+    `【命盘结构】${fourStr}`,
     `辅助宫位：${auxStr} · 旬空：${bazi.xunKong}`,
     `格局与旺衰：${bazi.gejuName} · ${STEMS[bazi.dmGanIdx]}${bazi.dmWx}（${bazi.strengthTier}）`,
     `五行能量分布：${wxStr}`,
@@ -3429,12 +4330,15 @@ function resetAll() {
   populateDayOptions('');
   document.getElementById('inputHour').value = '';
   document.getElementById('inputMinute').value = '';
+  document.getElementById('inputUnknownTime').checked = false;
+  onUnknownTimeToggle();
   document.getElementById('inputIsLeap').checked = false;
   document.getElementById('inputCity').value = '';
   document.getElementById('inputCitySearch').value = '';
   document.getElementById('clearCityBtn').classList.add('hidden');
   document.getElementById('cityDropdown').classList.add('hidden');
   document.getElementById('inputLongitude').value = '';
+  document.getElementById('inputTimezone').value = '8';
   document.getElementById('customLngWrap').classList.add('hidden');
   document.getElementById('selectedLngInfoWrap').classList.remove('hidden');
   document.getElementById('selectedLngInfo').textContent = '搜索并选择城市，自动匹配东经度与真太阳时';
